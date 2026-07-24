@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: `${namaSekolah} - Sistem Informasi Manajemen Sekolah`,
       template: `%s | ${namaSekolah}`,
     },
-    description: "Sistem informasi digital untuk pengelolaan jurnal mengajar, presensi, penilaian, dan kedisiplinan siswa berbasis web.",
+    description: "Sistem Informasi Manajemen Sekolah",
     keywords: ["jurnal guru", "presensi siswa", "aplikasi sekolah", "sistem informasi"],
     icons: {
       icon: logoUrl,
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       title: `${namaSekolah} - SIMAS`,
-      description: "Sistem informasi digital untuk pengelolaan jurnal mengajar, presensi, penilaian, dan kedisiplinan siswa berbasis web.",
+      description: "Sistem Informasi Manajemen Sekolah",
       url: "https://simasku.vercel.app/",
       siteName: namaSekolah,
       images: [
