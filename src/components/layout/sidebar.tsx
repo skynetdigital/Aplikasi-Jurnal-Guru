@@ -82,15 +82,17 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Mobile Menu Button */}
-      <div className="lg:hidden fixed top-4 left-4 z-50 print:hidden">
-        <button 
-          onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="p-2 bg-white border border-gray-200 rounded-lg shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
+      {/* Mobile Menu Button (Only visible when sidebar is closed) */}
+      {!isMobileOpen && (
+        <div className="lg:hidden fixed top-3 left-4 z-50 print:hidden">
+          <button 
+            onClick={() => setIsMobileOpen(true)}
+            className="p-2 bg-white border border-gray-200 rounded-lg shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 hover:bg-gray-50 transition-colors"
+          >
+            <Menu size={24} />
+          </button>
+        </div>
+      )}
 
       {/* Overlay for mobile */}
       {isMobileOpen && (
@@ -108,23 +110,31 @@ export function Sidebar() {
       `}>
         
         {/* Brand */}
-        <div className="h-20 flex items-center px-8 border-b border-gray-100 dark:border-slate-800">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/20 overflow-hidden">
-            {logoUrl ? (
-              <img 
-                src={logoUrl} 
-                alt="Logo" 
-                className="w-full h-full object-contain bg-white"
-                onError={() => setLogoUrl("")}
-              />
-            ) : (
-              "SM"
-            )}
+        <div className="h-16 lg:h-20 flex items-center justify-between px-6 border-b border-gray-100 dark:border-slate-800">
+          <div className="flex items-center">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/20 overflow-hidden shrink-0">
+              {logoUrl ? (
+                <img 
+                  src={logoUrl} 
+                  alt="Logo" 
+                  className="w-full h-full object-contain bg-white"
+                  onError={() => setLogoUrl("")}
+                />
+              ) : (
+                "SM"
+              )}
+            </div>
+            <div className="ml-3 flex flex-col overflow-hidden">
+              <span className="font-bold text-gray-900 dark:text-white text-lg tracking-tight truncate">SIMAS</span>
+              <span className="text-[10px] font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider truncate">{session?.user?.role?.replace(/_/g, ' ')}</span>
+            </div>
           </div>
-          <div className="ml-4 flex flex-col">
-            <span className="font-bold text-gray-900 dark:text-white text-lg tracking-tight">SIMAS</span>
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">{session?.user?.role?.replace(/_/g, ' ')}</span>
-          </div>
+          <button 
+            onClick={() => setIsMobileOpen(false)}
+            className="lg:hidden p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg focus:outline-none"
+          >
+            <X size={22} />
+          </button>
         </div>
 
         {/* Navigation */}
