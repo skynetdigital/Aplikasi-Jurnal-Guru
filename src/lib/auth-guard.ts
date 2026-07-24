@@ -24,7 +24,8 @@ type ActionKey =
   | "import"
   | "report"
   | "dispensasi"
-  | "panggilanOrtu";
+  | "panggilanOrtu"
+  | "nilai";
 
 /**
  * Memverifikasi role user memiliki izin aksi tertentu pada modul tertentu.

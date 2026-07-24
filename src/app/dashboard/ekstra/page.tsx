@@ -12,7 +12,7 @@ export const metadata = {
 };
 
 export default async function EkstraPage() {
-  await requireRole(); // Ensure logged in
+  await requireRole("ekstra", "read"); // Ensure logged in
   
   // Fetch initial data
   const session = await getServerSession(authOptions);

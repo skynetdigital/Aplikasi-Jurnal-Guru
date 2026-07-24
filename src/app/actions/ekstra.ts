@@ -8,7 +8,7 @@ import { requireRole } from "@/lib/auth-guard";
 // ==========================================
 
 export async function getEkstrakurikulerList() {
-  await requireRole();
+  await requireRole("ekstra", "read");
   return await prisma.ekstrakurikuler.findMany({
     orderBy: { nama: 'asc' },
     include: {
@@ -123,7 +123,7 @@ export async function deletePembinaEkstra(id: string) {
 // ==========================================
 
 export async function getNilaiEkstra(kelasId: string, ekstrakurikulerId: string, tahunAjaranId: string) {
-  await requireRole();
+  await requireRole("ekstra", "read");
   
   const siswaList = await prisma.siswa.findMany({
     where: { kelasId },
@@ -150,7 +150,7 @@ export async function getNilaiEkstra(kelasId: string, ekstrakurikulerId: string,
 }
 
 export async function getRekapNilaiEkstra(kelasId: string, tahunAjaranId: string) {
-  await requireRole();
+  await requireRole("ekstra", "read");
   
   const siswaList = await prisma.siswa.findMany({
     where: { kelasId },
