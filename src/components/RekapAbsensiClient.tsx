@@ -102,6 +102,11 @@ export function RekapAbsensiClient({
 
     const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
     const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    
+    // Auto adjust column widths
+    const maxWidths = [5, 12, 12, 25, 15, 20, 15, 25];
+    worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Absensi");
     XLSX.writeFile(workbook, `Rekap_Absensi_${new Date().toISOString().slice(0, 10)}.xlsx`);

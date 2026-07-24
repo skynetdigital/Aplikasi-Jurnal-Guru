@@ -199,6 +199,11 @@ export function JadwalClient({
     ];
 
     const worksheet = XLSX.utils.aoa_to_sheet(headers);
+    
+    // Auto adjust column widths
+    const maxWidths = [10, 20, 25, 10, 10, 25, 20, 30];
+    worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Template Guru Piket");
     XLSX.writeFile(workbook, "Template_Import_Guru_Piket.xlsx");
@@ -847,15 +852,17 @@ export function JadwalClient({
                             <div className="flex items-center justify-center gap-1">
                               <button
                                 onClick={() => handleOpenEditPiket(item)}
-                                className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
+                                className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                 title="Edit Guru Piket"
+                                aria-label="Edit Guru Piket"
                               >
                                 <Pencil size={15} />
                               </button>
                               <button
                                 onClick={() => handleDeletePiket(item.id)}
-                                className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
+                                className="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                                 title="Hapus Guru Piket"
+                                aria-label="Hapus Guru Piket"
                               >
                                 <Trash2 size={15} />
                               </button>

@@ -174,6 +174,11 @@ export function PelanggaranClient({
 
     const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
     const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    
+    // Auto adjust column widths
+    const maxWidths = [5, 12, 15, 25, 15, 20, 30, 10, 20, 20, 15];
+    worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Pelanggaran Siswa");
     XLSX.writeFile(workbook, `Rekap_Pelanggaran_Siswa_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -392,15 +397,17 @@ export function PelanggaranClient({
                         <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => handleOpenEdit(p)}
-                            className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
+                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             title="Edit / Tindak Lanjut"
+                            aria-label="Edit / Tindak Lanjut"
                           >
                             <Pencil size={15} />
                           </button>
                           <button
                             onClick={() => handleDelete(p.id)}
-                            className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
+                            className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                             title="Hapus Record"
+                            aria-label="Hapus Record"
                           >
                             <Trash2 size={15} />
                           </button>

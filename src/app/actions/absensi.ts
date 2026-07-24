@@ -27,48 +27,49 @@ export async function saveAbsensi(data: {
     const endOfDay = new Date(tgl);
     endOfDay.setHours(23, 59, 59, 999);
 
-    // Cek apakah slot Jam Pelajaran di Kelas ini pada tanggal tersebut sudah pernah di-absensi
-    const existingAbsensi = await prisma.absensi.findFirst({
-      where: {
-        kelasId: data.kelasId,
-        tanggal: {
-          gte: startOfDay,
-          lte: endOfDay,
+    // Gunakan transaction untuk mencegah Race Condition (dua request masuk bersamaan)
+    const absensi = await prisma.$transaction(async (tx) => {
+      // Cek apakah slot Jam Pelajaran di Kelas ini pada tanggal tersebut sudah pernah di-absensi
+      const existingAbsensi = await tx.absensi.findFirst({
+        where: {
+          kelasId: data.kelasId,
+          tanggal: {
+            gte: startOfDay,
+            lte: endOfDay,
+          },
+          AND: [
+            { jamMulai: { lt: data.jamSelesai } },
+            { jamSelesai: { gt: data.jamMulai } },
+          ],
         },
-        AND: [
-          { jamMulai: { lt: data.jamSelesai } },
-          { jamSelesai: { gt: data.jamMulai } },
-        ],
-      },
-      include: {
-        kelas: true,
-      },
-    });
+        include: {
+          kelas: true,
+        },
+      });
 
-    if (existingAbsensi) {
-      return {
-        error: `⛔ BENTROK JAM ABSENSI! Jam Pelajaran (${data.jamMulai} - ${data.jamSelesai}) untuk Kelas ${existingAbsensi.kelas.nama} sudah diisi hari ini! Jam yang sudah terisi tidak dapat dipilih oleh guru lain pada hari yang sama.`,
-      };
-    }
+      if (existingAbsensi) {
+        throw new Error(`BENTROK: ⛔ BENTROK JAM ABSENSI! Jam Pelajaran (${data.jamMulai} - ${data.jamSelesai}) untuk Kelas ${existingAbsensi.kelas.nama} sudah diisi hari ini! Jam yang sudah terisi tidak dapat dipilih oleh guru lain pada hari yang sama.`);
+      }
 
-    // Buat Absensi Utama
-    const absensi = await prisma.absensi.create({
-      data: {
-        kelasId: data.kelasId,
-        jamMulai: data.jamMulai,
-        jamSelesai: data.jamSelesai,
-        tanggal: tgl,
-        tahunAjaranId: ta.id,
-        detail: {
-          createMany: {
-            data: data.detail.map((d) => ({
-              siswaId: d.siswaId,
-              status: d.status,
-              keterangan: d.keterangan || null,
-            })),
+      // Buat Absensi Utama
+      return await tx.absensi.create({
+        data: {
+          kelasId: data.kelasId,
+          jamMulai: data.jamMulai,
+          jamSelesai: data.jamSelesai,
+          tanggal: tgl,
+          tahunAjaranId: ta.id,
+          detail: {
+            createMany: {
+              data: data.detail.map((d) => ({
+                siswaId: d.siswaId,
+                status: d.status,
+                keterangan: d.keterangan || null,
+              })),
+            },
           },
         },
-      },
+      });
     });
 
     revalidatePath("/dashboard/absensi");
@@ -77,6 +78,9 @@ export async function saveAbsensi(data: {
   } catch (error: any) {
     if (error.message?.includes("Akses ditolak") || error.message?.includes("Sesi")) {
       return { error: error.message };
+    }
+    if (error.message?.startsWith("BENTROK:")) {
+      return { error: error.message.replace("BENTROK: ", "") };
     }
     return { error: "Terjadi kesalahan pada server. Silakan coba lagi." };
   }

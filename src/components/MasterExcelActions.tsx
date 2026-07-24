@@ -37,6 +37,11 @@ export function MasterExcelActions({ type }: MasterExcelActionsProps) {
     }
 
     const worksheet = XLSX.utils.json_to_sheet(data);
+    
+    // Auto adjust column widths
+    const maxWidths = type === "mapel" ? [25, 10] : type === "jurusan" ? [30, 10] : [15, 10, 10];
+    worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, `Template_${type}`);
 

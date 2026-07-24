@@ -167,6 +167,11 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
 
     const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
     const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    
+    // Auto adjust column widths
+    const maxWidths = [5, 12, 15, 25, 15, 20, 30, 30, 15, 15, 20];
+    worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Konseling BK");
     XLSX.writeFile(workbook, `Rekap_Bimbingan_Konseling_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -415,6 +420,7 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                               onClick={() => handleOpenEdit(item)}
                               className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
                               title="Edit Catatan"
+                              aria-label="Edit Catatan"
                             >
                               <Pencil size={15} />
                             </button>
@@ -422,6 +428,7 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                               onClick={() => handleDelete(item.id)}
                               className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
                               title="Hapus Catatan"
+                              aria-label="Hapus Catatan"
                             >
                               <Trash2 size={15} />
                             </button>

@@ -373,6 +373,11 @@ export function KesiswaanClient({
 
     const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
     const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    
+    // Auto adjust column widths
+    const maxWidths = [5, 20, 25, 15, 15, 15, 15, 20];
+    worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Kedisiplinan Kelas");
     XLSX.writeFile(workbook, `Rekap_Kesiswaan_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -748,6 +753,7 @@ export function KesiswaanClient({
                             onClick={() => handleOpenEdit(item)}
                             className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
                             title="Edit Surat Dispensasi"
+                            aria-label="Edit Surat Dispensasi"
                           >
                             <Pencil size={15} />
                           </button>
@@ -755,6 +761,7 @@ export function KesiswaanClient({
                             onClick={() => handleDeleteDispensasi(item.id)}
                             className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
                             title="Hapus Surat Dispensasi"
+                            aria-label="Hapus Surat Dispensasi"
                           >
                             <Trash2 size={15} />
                           </button>

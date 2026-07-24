@@ -60,6 +60,7 @@ export function SiswaActions({ siswa, kelases }: SiswaActionsProps) {
           onClick={() => setIsEditing(true)}
           className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
           title="Edit Siswa"
+          aria-label="Edit Siswa"
         >
           <Edit size={16} />
         </button>
@@ -69,6 +70,7 @@ export function SiswaActions({ siswa, kelases }: SiswaActionsProps) {
           disabled={isDeleting}
           className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors disabled:opacity-50"
           title="Hapus Siswa"
+          aria-label="Hapus Siswa"
         >
           {isDeleting ? <Loader2 size={16} className="animate-spin text-rose-600" /> : <Trash2 size={16} />}
         </button>

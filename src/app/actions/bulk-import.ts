@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAuth } from "@/lib/auth-guard";
+import { requireAuth, requireRole } from "@/lib/auth-guard";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -9,7 +9,7 @@ import bcrypt from "bcryptjs";
 
 export async function importGurus(data: any[]) {
   try {
-    await requireAuth();
+    await requireRole("kbm", "import");
     let successCount = 0;
 
     let taAktif = await prisma.tahunAjaran.findFirst({
@@ -32,7 +32,7 @@ export async function importGurus(data: any[]) {
         let roleVal: any = "GURU_MAPEL";
         if (item.role) {
           const rUpper = String(item.role).trim().toUpperCase();
-          if (["ADMIN", "KEPALA_SEKOLAH", "WAKIL_KEPALA_SEKOLAH", "WALI_KELAS", "GURU_BK", "GURU_PIKET", "GURU_MAPEL"].includes(rUpper)) {
+          if (["KEPALA_SEKOLAH", "WAKIL_KEPALA_SEKOLAH", "WAKA_KURIKULUM", "WAKA_KESISWAAN", "WALI_KELAS", "GURU_BK", "GURU_PIKET", "GURU_MAPEL"].includes(rUpper)) {
             roleVal = rUpper;
           }
         }
@@ -123,7 +123,7 @@ export async function importGurus(data: any[]) {
 
 export async function importSiswas(data: any[]) {
   try {
-    await requireAuth();
+    await requireRole("kbm", "import");
     let successCount = 0;
     
     // Cari atau buat Tahun Ajaran aktif

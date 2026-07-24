@@ -153,6 +153,11 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
       { kode: "FUT", nama: "Futsal", kategori: "Pilihan", deskripsi: "", pembina: "" },
     ];
     const ws = XLSX.utils.json_to_sheet(wsData);
+    
+    // Auto adjust column widths
+    const maxWidths = [10, 20, 15, 30, 25];
+    ws["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Ekstrakurikuler");
     XLSX.writeFile(wb, `Template_Import_Ekstra.xlsx`);
@@ -272,6 +277,11 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
     }
 
     const ws = XLSX.utils.json_to_sheet(wsData);
+    
+    // Auto adjust column widths
+    const maxWidths = [5, 35, 15, 25, 15, 30];
+    ws["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Nilai Ekstra");
     XLSX.writeFile(wb, `Template_Nilai_${ekstraName}_${kelasName}.xlsx`);
@@ -363,6 +373,11 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
 
     const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
     const ws = XLSX.utils.aoa_to_sheet(worksheetData);
+    
+    // Auto adjust column widths
+    const maxWidths = [5, 15, 30, 30];
+    ws["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Rekap");
     XLSX.writeFile(wb, `Rekap_Ekstra_${kelasName}.xlsx`);
@@ -477,7 +492,7 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
                                   {!p.isInternal && <span className="text-[10px] bg-amber-100 text-amber-700 px-1 rounded-sm">Eksternal</span>}
                                 </div>
                                 {canManage && (
-                                  <button onClick={() => handleDeletePembina(p.id)} className="text-red-400 hover:text-red-600 p-0.5" title="Hapus Pembina">
+                                  <button onClick={() => handleDeletePembina(p.id)} className="text-red-400 hover:text-red-600 p-0.5" title="Hapus Pembina" aria-label="Hapus Pembina">
                                     <Trash2 size={13} />
                                   </button>
                                 )}
@@ -502,10 +517,10 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
                       {canManage && (
                         <td className="px-6 py-4">
                           <div className="flex items-center justify-center gap-2">
-                            <button onClick={() => { setEditData(ekstra); setIsModalOpen(true); }} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Ekstra">
+                            <button onClick={() => { setEditData(ekstra); setIsModalOpen(true); }} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Ekstra" aria-label="Edit Ekstra">
                               <Pencil size={16} />
                             </button>
-                            <button onClick={() => handleDeleteEkstra(ekstra.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Ekstra">
+                            <button onClick={() => handleDeleteEkstra(ekstra.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Ekstra" aria-label="Hapus Ekstra">
                               <Trash2 size={16} />
                             </button>
                           </div>
