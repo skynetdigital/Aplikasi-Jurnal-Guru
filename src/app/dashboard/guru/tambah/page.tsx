@@ -95,6 +95,9 @@ export default function TambahGuruPage() {
               <option value="WALI_KELAS">WALI_KELAS (Wali Kelas)</option>
               <option value="GURU_PIKET">GURU_PIKET (Guru Piket)</option>
               <option value="GURU_BK">GURU_BK (Guru BK / Konseling)</option>
+              <option value="PEMBINA_EKSTRA">PEMBINA_EKSTRA (Pembina Ekstrakurikuler)</option>
+              <option value="WAKA_KURIKULUM">WAKA_KURIKULUM (Wakil Kepala Bidang Kurikulum)</option>
+              <option value="WAKA_KESISWAAN">WAKA_KESISWAAN (Wakil Kepala Bidang Kesiswaan)</option>
               <option value="WAKIL_KEPALA_SEKOLAH">WAKIL_KEPALA_SEKOLAH (Wakil Headmaster)</option>
               <option value="KEPALA_SEKOLAH">KEPALA_SEKOLAH (Headmaster)</option>
               <option value="ADMIN">ADMIN (Administrator)</option>

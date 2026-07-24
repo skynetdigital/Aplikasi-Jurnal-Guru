@@ -17,6 +17,7 @@ enum Role {
   GURU_BK
   GURU_PIKET
   GURU_MAPEL
+  PEMBINA_EKSTRA
 }
 
 model User {

@@ -100,4 +100,14 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, ModuleActionPermissions> =
     nilai: { read: true, write: true },
     ekstra: { read: true, manage: false, nilai: false },
   },
+  PEMBINA_EKSTRA: {
+    kbm: { read: true, manage: false, import: false },
+    piket: { read: true, manage: false, dispensasi: false },
+    bk: { read: true, manage: false, panggilanOrtu: false },
+    pelanggaran: { read: true, report: true, manage: false },
+    absensi: { read: true, write: true },
+    jurnal: { read: true, write: true },
+    nilai: { read: true, write: true },
+    ekstra: { read: true, manage: false, nilai: true },
+  },
 };
