@@ -83,7 +83,7 @@ export function Sidebar() {
   return (
     <>
       {/* Mobile Menu Button */}
-      <div className="lg:hidden fixed top-4 left-4 z-50">
+      <div className="lg:hidden fixed top-4 left-4 z-50 print:hidden">
         <button 
           onClick={() => setIsMobileOpen(!isMobileOpen)}
           className="p-2 bg-white border border-gray-200 rounded-lg shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -103,7 +103,7 @@ export function Sidebar() {
       {/* Sidebar Container */}
       <aside className={`
         fixed top-0 left-0 z-40 h-screen w-72 transition-transform duration-300 ease-in-out
-        bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-xl flex flex-col
+        bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-xl flex flex-col print:hidden
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
         
