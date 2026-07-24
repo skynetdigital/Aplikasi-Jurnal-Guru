@@ -98,3 +98,28 @@ select:disabled {
 .animate-spin-slow {
   animation: spin-slow 12s linear infinite;
 }
+
+/* -----------------------------------------------------
+   PRINT STYLES (Enforce Black Text on White Paper) 
+   ----------------------------------------------------- */
+@media print {
+  body, 
+  .dark, 
+  .dark *, 
+  * {
+    color: #000000 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  
+  /* Reset Backgrounds in Dark Mode when Printing */
+  .dark,
+  .dark body,
+  .dark .bg-slate-900,
+  .dark .bg-white,
+  .dark .bg-gray-50,
+  .dark .bg-slate-800 {
+    background-color: transparent !important;
+    border-color: #000000 !important;
+  }
+}
