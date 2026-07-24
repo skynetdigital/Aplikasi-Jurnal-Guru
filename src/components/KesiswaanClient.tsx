@@ -1,0 +1,1143 @@
+"use client";
+
+import { useState, useRef } from "react";
+import { useSession } from "next-auth/react";
+import { 
+  Award, 
+  ShieldCheck, 
+  Users, 
+  FileSpreadsheet, 
+  Printer, 
+  Plus, 
+  FileText, 
+  Search, 
+  AlertTriangle, 
+  CheckCircle2, 
+  Clock, 
+  Trash2, 
+  Loader2,
+  Calendar,
+  Building,
+  Pencil,
+  UserCheck,
+  Download,
+  Upload
+} from "lucide-react";
+import * as XLSX from "xlsx";
+import { createDispensasiKesiswaan, updateDispensasiKesiswaan, deleteDispensasiKesiswaan } from "@/app/actions/kesiswaan";
+import { createGuruPiket, updateGuruPiket, deleteGuruPiket, importGuruPiketFromExcel } from "@/app/actions/piket";
+import { toast } from "sonner";
+
+interface KesiswaanClientProps {
+  stats: {
+    totalSiswa: number;
+    tingkatKehadiranPercent: number;
+    totalRedFlag: number;
+    totalSpBK: number;
+  };
+  classLeaderboard: any[];
+  dispensasiList: any[];
+  siswas: any[];
+  kelases: any[];
+  jurusans: any[];
+  gurus: any[];
+  guruPiketList: any[];
+  pengaturan: any;
+}
+
+export function KesiswaanClient({
+  stats,
+  classLeaderboard,
+  dispensasiList,
+  siswas,
+  kelases,
+  jurusans,
+  gurus,
+  guruPiketList,
+  pengaturan,
+}: KesiswaanClientProps) {
+  const { data: session } = useSession();
+  const isWakaKurikulum = session?.user?.role === "WAKA_KURIKULUM" || 
+    (session?.user?.role === "WAKIL_KEPALA_SEKOLAH" && 
+     (session?.user?.name?.toLowerCase().includes("kurikulum") || session?.user?.username?.toLowerCase().includes("kurikulum")));
+
+  const canManageGuruPiket = session?.user?.role === "ADMIN" || session?.user?.role === "KEPALA_SEKOLAH" || isWakaKurikulum;
+  const [activeTab, setActiveTab] = useState<"kedisiplinan" | "dispensasi">("kedisiplinan");
+  
+  // Modal State Dispensasi
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<any | null>(null);
+  const [printSuratItem, setPrintSuratItem] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Modal State Guru Piket
+  const [isModalPiketOpen, setIsModalPiketOpen] = useState(false);
+  const [editingPiketItem, setEditingPiketItem] = useState<any | null>(null);
+
+  // Form State Guru Piket
+  const [piketHari, setPiketHari] = useState("Senin");
+  const [piketGuruId, setPiketGuruId] = useState(gurus[0]?.id || "");
+  const [piketJamMulai, setPiketJamMulai] = useState(1);
+  const [piketJamSelesai, setPiketJamSelesai] = useState(10);
+  const [piketPeran, setPiketPeran] = useState("Piket Guru");
+  const [piketLokasi, setPiketLokasi] = useState("Lobi Utama");
+  const [piketKeterangan, setPiketKeterangan] = useState("");
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Form State Dispensasi
+  const DEFAULT_PEMBUKA = "Dengan hormat, Wakil Kepala Sekolah Bidang Kesiswaan / Tim Piket Kesiswaan memberikan Izin Dispensasi KBM kepada siswa-siswi yang tertera di bawah ini untuk mengikuti kegiatan:";
+  const DEFAULT_PENUTUP = "Demikian surat dispensasi ini diterbitkan agar dapat dipergunakan sebagaimana mestinya dan presensi siswa dicatat sebagai DISPENSASI / IZIN RESMI KESISWAAN.";
+
+  const [noSurat, setNoSurat] = useState("");
+  const [namaKegiatan, setNamaKegiatan] = useState("");
+  const [penyelenggara, setPenyelenggara] = useState("");
+  const [tanggalMulai, setTanggalMulai] = useState(new Date().toISOString().slice(0, 10));
+  const [tanggalSelesai, setTanggalSelesai] = useState(new Date().toISOString().slice(0, 10));
+  const [keterangan, setKeterangan] = useState("");
+  const [kalimatPembuka, setKalimatPembuka] = useState(DEFAULT_PEMBUKA);
+  const [kalimatPenutup, setKalimatPenutup] = useState(DEFAULT_PENUTUP);
+  const [guruPiketId, setGuruPiketId] = useState(gurus[0]?.id || "");
+  const [penyetujuId, setPenyetujuId] = useState(gurus[0]?.id || "");
+  const [penyetujuJabatan, setPenyetujuJabatan] = useState("Wakil Kepala Sekolah Bidang Kesiswaan");
+  const [selectedSiswaIds, setSelectedSiswaIds] = useState<string[]>([]);
+  
+  // Filter Modal Siswa
+  const [filterKelasId, setFilterKelasId] = useState("");
+  const [searchSiswa, setSearchSiswa] = useState("");
+
+  const filteredSiswas = siswas.filter((s) => {
+    if (filterKelasId && s.kelasId !== filterKelasId) return false;
+    if (searchSiswa && !s.nama.toLowerCase().includes(searchSiswa.toLowerCase()) && !s.nisn.includes(searchSiswa)) return false;
+    return true;
+  });
+
+  // Download Template Excel Import Guru Piket
+  const handleDownloadTemplatePiket = () => {
+    const headers = [
+      ["Hari", "NIP_Guru", "Nama_Guru", "Jam_Mulai", "Jam_Selesai", "Peran_Piket", "Lokasi_Piket", "Keterangan"],
+      ["Senin", "198001012005011001", "Drs. Budi Santoso", 1, 5, "Piket Waka Kesiswaan", "Lobi Utama", "Pengawasan Kesiswaan"],
+      ["Senin", "198502152010012002", "Siti Rahma S.Pd", 1, 10, "Piket Tim Tatib", "Gerbang Depan", "Pemeriksaan Seragam"],
+      ["Selasa", "199003202015011003", "Ahmad Fauzi M.Pd", 6, 10, "Piket Guru", "Lobi Utama", "Piket KBM"],
+    ];
+
+    const worksheet = XLSX.utils.aoa_to_sheet(headers);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Template Guru Piket");
+    XLSX.writeFile(workbook, "Template_Import_Guru_Piket.xlsx");
+  };
+
+  // Import Excel Guru Piket
+  const handleImportExcelPiket = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    const reader = new FileReader();
+
+    reader.onload = async (evt) => {
+      try {
+        const bstr = evt.target?.result;
+        const workbook = XLSX.read(bstr, { type: "array" });
+        const wsname = workbook.SheetNames[0];
+        const ws = workbook.Sheets[wsname];
+        const data: any[] = XLSX.utils.sheet_to_json(ws);
+
+        if (data.length === 0) {
+          toast.warning("File Excel kosong atau format tidak sesuai!");
+          return;
+        }
+
+        setLoading(true);
+        const res = await importGuruPiketFromExcel(data);
+        setLoading(false);
+
+        if (res.error) {
+          toast.error(res.error);
+        } else {
+          const fail = res.failCount || 0;
+          toast.success(`Import Berhasil! ${res.successCount || 0} data Guru Piket ditambahkan. ${fail > 0 ? `(${fail} data dilewati karena NIP/Nama tidak cocok)` : ""}`);
+        }
+      } catch (err: any) {
+        toast.error("Gagal membaca file Excel: " + err.message);
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    };
+
+    reader.readAsArrayBuffer(file);
+  };
+
+  // Handlers Guru Piket CRUD
+  const handleOpenCreatePiket = () => {
+    setEditingPiketItem(null);
+    setPiketHari("Senin");
+    setPiketGuruId(gurus[0]?.id || "");
+    setPiketJamMulai(1);
+    setPiketJamSelesai(10);
+    setPiketPeran("Piket Guru");
+    setPiketLokasi("Lobi Utama / Piket Depan");
+    setPiketKeterangan("");
+    setIsModalPiketOpen(true);
+  };
+
+  const handleOpenEditPiket = (item: any) => {
+    setEditingPiketItem(item);
+    setPiketHari(item.hari);
+    setPiketGuruId(item.guruId);
+    setPiketJamMulai(item.jamMulai || 1);
+    setPiketJamSelesai(item.jamSelesai || 10);
+    setPiketPeran(item.peranPiket || "Piket Guru");
+    setPiketLokasi(item.lokasiPiket || "");
+    setPiketKeterangan(item.keterangan || "");
+    setIsModalPiketOpen(true);
+  };
+
+  const handleSubmitPiket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!piketGuruId) {
+      toast.warning("Harap pilih Guru Piket!");
+      return;
+    }
+
+    setLoading(true);
+    let res;
+    if (editingPiketItem) {
+      res = await updateGuruPiket(editingPiketItem.id, {
+        hari: piketHari,
+        guruId: piketGuruId,
+        jamMulai: piketJamMulai,
+        jamSelesai: piketJamSelesai,
+        peranPiket: piketPeran,
+        lokasiPiket: piketLokasi,
+        keterangan: piketKeterangan,
+      });
+    } else {
+      res = await createGuruPiket({
+        hari: piketHari,
+        guruId: piketGuruId,
+        jamMulai: piketJamMulai,
+        jamSelesai: piketJamSelesai,
+        peranPiket: piketPeran,
+        lokasiPiket: piketLokasi,
+        keterangan: piketKeterangan,
+      });
+    }
+    setLoading(false);
+
+    if (res.error) {
+      toast.error(res.error);
+    } else {
+      setIsModalPiketOpen(false);
+      toast.success(editingPiketItem ? "Jadwal Guru Piket berhasil diperbarui!" : "Jadwal Guru Piket berhasil ditambahkan!");
+    }
+  };
+
+  const handleDeletePiket = async (id: string) => {
+    if (!confirm("Hapus jadwal Guru Piket ini?")) return;
+    setLoading(true);
+    const res = await deleteGuruPiket(id);
+    setLoading(false);
+    if (res.error) toast.error(res.error);
+  };
+
+  // Handlers Dispensasi
+  const handleOpenCreate = () => {
+    setEditingItem(null);
+    setNoSurat(`DISP/KES/2026/${Math.floor(100 + Math.random() * 900)}`);
+    setNamaKegiatan("");
+    setPenyelenggara("");
+    setTanggalMulai(new Date().toISOString().slice(0, 10));
+    setTanggalSelesai(new Date().toISOString().slice(0, 10));
+    setKeterangan("");
+    setKalimatPembuka(DEFAULT_PEMBUKA);
+    setKalimatPenutup(DEFAULT_PENUTUP);
+    setGuruPiketId(gurus[0]?.id || "");
+    
+    // Auto preset Penyetuju berdasarkan Master Guru Piket hari ini (Prioritas Waka / Tatib)
+    const hariIniStr = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][new Date().getDay()];
+    const piketHariIni = guruPiketList.filter((p) => p.hari === hariIniStr);
+    const piketWakaOrTatib = piketHariIni.find((p) => p.peranPiket?.includes("Waka") || p.peranPiket?.includes("Tatib"));
+    
+    if (piketWakaOrTatib) {
+      setPenyetujuId(piketWakaOrTatib.guruId);
+      setPenyetujuJabatan(piketWakaOrTatib.peranPiket?.includes("Tatib") ? "Ketua Tim Ketertiban & Kedisiplinan (Tim Tatib)" : "Wakil Kepala Sekolah Bidang Kesiswaan");
+    } else {
+      setPenyetujuId(gurus[0]?.id || "");
+      setPenyetujuJabatan("Wakil Kepala Sekolah Bidang Kesiswaan");
+    }
+
+    setSelectedSiswaIds([]);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (item: any) => {
+    setEditingItem(item);
+    setNoSurat(item.noSurat);
+    setNamaKegiatan(item.namaKegiatan);
+    setPenyelenggara(item.penyelenggara || "");
+    setTanggalMulai(new Date(item.tanggalMulai).toISOString().slice(0, 10));
+    setTanggalSelesai(new Date(item.tanggalSelesai).toISOString().slice(0, 10));
+    setKeterangan(item.keterangan || "");
+    setKalimatPembuka(item.kalimatPembuka || DEFAULT_PEMBUKA);
+    setKalimatPenutup(item.kalimatPenutup || DEFAULT_PENUTUP);
+    setGuruPiketId(item.guruPiketId || gurus[0]?.id || "");
+    setPenyetujuId(item.penyetujuId || gurus[0]?.id || "");
+    setPenyetujuJabatan(item.penyetujuJabatan || "Wakil Kepala Sekolah Bidang Kesiswaan");
+    setSelectedSiswaIds(item.siswaIds || []);
+    setIsModalOpen(true);
+  };
+
+  const handleToggleSiswa = (id: string) => {
+    setSelectedSiswaIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSubmitDispensasi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!noSurat || !namaKegiatan || selectedSiswaIds.length === 0) {
+      toast.warning("Harap lengkapi nomor surat, nama kegiatan, dan pilih minimal 1 siswa!");
+      return;
+    }
+
+    setLoading(true);
+    let res;
+    if (editingItem) {
+      res = await updateDispensasiKesiswaan(editingItem.id, {
+        noSurat,
+        namaKegiatan,
+        penyelenggara,
+        tanggalMulai,
+        tanggalSelesai,
+        keterangan,
+        kalimatPembuka,
+        kalimatPenutup,
+        guruPiketId,
+        penyetujuId,
+        penyetujuJabatan,
+        siswaIds: selectedSiswaIds,
+      });
+    } else {
+      res = await createDispensasiKesiswaan({
+        noSurat,
+        namaKegiatan,
+        penyelenggara,
+        tanggalMulai,
+        tanggalSelesai,
+        keterangan,
+        kalimatPembuka,
+        kalimatPenutup,
+        guruPiketId,
+        penyetujuId,
+        penyetujuJabatan,
+        siswaIds: selectedSiswaIds,
+      });
+    }
+    setLoading(false);
+
+    if (res.error) {
+      toast.error(res.error);
+    } else {
+      setIsModalOpen(false);
+      toast.success(editingItem ? "Surat Dispensasi berhasil diperbarui!" : "Surat Dispensasi Kesiswaan berhasil diterbitkan!");
+    }
+  };
+
+  const handleDeleteDispensasi = async (id: string) => {
+    if (!confirm("Hapus surat dispensasi kesiswaan ini?")) return;
+    setLoading(true);
+    const res = await deleteDispensasiKesiswaan(id);
+    setLoading(false);
+    if (res.error) toast.error(res.error);
+  };
+
+  // Export Excel Rekapitulasi Kesiswaan dengan Header Info Sekolah
+  const handleExportExcel = () => {
+    const schoolHeader = [
+      [(pengaturan?.nama || "SMA NEGERI 1 INDONESIA").toUpperCase()],
+      [pengaturan?.alamat || "Jl. Pendidikan No. 123"],
+      [`Telp: ${pengaturan?.noTelp || "-"} | Email: ${pengaturan?.email || "-"} | Web: ${pengaturan?.website || "-"}`],
+      [""],
+      ["LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN"],
+      [`Tanggal Export: ${new Date().toLocaleDateString("id-ID")}`],
+      [""],
+    ];
+
+    const tableHeaders = [["No", "Nama Kelas", "Wali Kelas", "Total Siswa", "Jumlah Hadir", "Jumlah Sakit/Izin", "Jumlah Alpa", "% Tingkat Kehadiran"]];
+
+    const rows = classLeaderboard.map((c, i) => [
+      i + 1,
+      c.namaKelas,
+      c.waliKelas,
+      c.totalSiswa,
+      c.hadirCount,
+      c.sakitIzinCount,
+      c.alpaCount,
+      `${c.kehadiranPercent}%`,
+    ]);
+
+    const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Kedisiplinan Kelas");
+    XLSX.writeFile(workbook, `Rekap_Kesiswaan_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
+  const handlePrintPDF = () => {
+    window.print();
+  };
+
+  // Cari data Guru Piket & Penyetuju terpilih untuk cetak surat
+  const printGuruPiket = printSuratItem?.guruPiketId
+    ? gurus.find((g) => g.id === printSuratItem.guruPiketId)
+    : null;
+
+  const printPenyetuju = printSuratItem?.penyetujuId
+    ? gurus.find((g) => g.id === printSuratItem.penyetujuId)
+    : null;
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Hidden File Input for Excel Import Guru Piket */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleImportExcelPiket}
+        accept=".xlsx, .xls"
+        className="hidden"
+      />
+
+      {/* Printable Surat Dispensasi Kesiswaan Overlay */}
+      {printSuratItem && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl space-y-6 print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none">
+            {/* Kop Surat Sekolah */}
+            <div className="flex items-center gap-4 border-b-2 border-black pb-4 mb-4">
+              <div className="w-20 h-20 flex-shrink-0 hidden sm:flex print:flex items-center justify-center">
+                {pengaturan?.logoUrl && (
+                  <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
+                )}
+              </div>
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
+                <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
+                <p className="text-xs">
+                  Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
+                </p>
+              </div>
+              <div className="w-20 h-20 flex-shrink-0 hidden sm:block print:block"></div>
+            </div>
+
+            <div className="text-center space-y-1">
+              <h2 className="text-base font-bold underline uppercase">SURAT DISPENSASI KESISWAAN</h2>
+              <p className="text-xs font-semibold text-gray-600">Nomor: {printSuratItem.noSurat}</p>
+            </div>
+
+            <div className="text-sm space-y-3 leading-relaxed">
+              <p>Kepada Yth,</p>
+              <p className="font-bold">Bapak/Ibu Guru Pengampu Mata Pelajaran</p>
+              <p>Di Tempat</p>
+
+              <p>Dengan hormat,</p>
+              <p>{printSuratItem.kalimatPembuka || DEFAULT_PEMBUKA}</p>
+
+              <div className="bg-blue-50/60 p-4 rounded-xl space-y-1 border border-blue-100 font-medium">
+                <div className="grid grid-cols-3">
+                  <span className="text-gray-600">Nama Kegiatan</span>
+                  <span className="col-span-2 font-bold text-blue-950">: {printSuratItem.namaKegiatan}</span>
+                </div>
+                <div className="grid grid-cols-3">
+                  <span className="text-gray-600">Penyelenggara</span>
+                  <span className="col-span-2">: {printSuratItem.penyelenggara || "-"}</span>
+                </div>
+                <div className="grid grid-cols-3">
+                  <span className="text-gray-600">Waktu Pelaksanaan</span>
+                  <span className="col-span-2 font-bold text-blue-950">
+                    : {new Date(printSuratItem.tanggalMulai).toLocaleDateString("id-ID")} s/d {new Date(printSuratItem.tanggalSelesai).toLocaleDateString("id-ID")}
+                  </span>
+                </div>
+              </div>
+
+              <p className="font-bold pt-2">Daftar Siswa Penerima Dispensasi:</p>
+              <div className="border rounded-xl overflow-hidden">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-gray-100 text-gray-800 font-bold uppercase">
+                    <tr>
+                      <th className="p-2 border-b">No</th>
+                      <th className="p-2 border-b">NISN</th>
+                      <th className="p-2 border-b">Nama Siswa</th>
+                      <th className="p-2 border-b">Kelas</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {printSuratItem.siswaList.map((s: any, idx: number) => (
+                      <tr key={s.id}>
+                        <td className="p-2 font-semibold">{idx + 1}</td>
+                        <td className="p-2">{s.nisn}</td>
+                        <td className="p-2 font-bold">{s.nama}</td>
+                        <td className="p-2">{s.kelas?.nama || "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="text-xs text-gray-500 italic pt-2">
+                {printSuratItem.kalimatPenutup || DEFAULT_PENUTUP}
+              </p>
+            </div>
+
+            {/* Tanda Tangan Ganda Dinamis: Guru Piket & Pejabat Penyetuju (Waka / Tim Tatib) */}
+            <div className="grid grid-cols-2 pt-6 text-center text-sm font-medium">
+              <div>
+                <p>Mengetahui / Memeriksa,</p>
+                <p className="font-semibold text-xs">Guru Piket Hari Ini</p>
+                <div className="h-16"></div>
+                <p className="font-bold underline">{printGuruPiket?.nama || "Guru Piket"}</p>
+                <p className="text-xs text-gray-500">NIP: {printGuruPiket?.nip || "-"}</p>
+              </div>
+
+              <div>
+                <p>Menyetujui,</p>
+                <p className="font-semibold text-xs">{printSuratItem.penyetujuJabatan || "Wakil Kepala Sekolah Bidang Kesiswaan"}</p>
+                <div className="h-16"></div>
+                <p className="font-bold underline">{printPenyetuju?.nama || printSuratItem.wakaKesiswaan || "Pejabat Penyetuju"}</p>
+                <p className="text-xs text-gray-500">NIP: {printPenyetuju?.nip || pengaturan?.nipKepalaSekolah || "-"}</p>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 print:hidden">
+              <button
+                onClick={() => setPrintSuratItem(null)}
+                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
+              >
+                Tutup
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2 shadow-sm"
+              >
+                <Printer size={16} />
+                Cetak Surat Dispensasi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Printable Kop Surat for Executive Report */}
+      <div className="hidden print:flex items-center gap-4 border-b-2 border-black pb-4 mb-6">
+        <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center">
+          {pengaturan?.logoUrl && (
+            <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
+          )}
+        </div>
+        <div className="flex-1 text-center">
+          <h1 className="text-2xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
+          <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
+          <p className="text-xs">
+            Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
+          </p>
+        </div>
+        <div className="w-20 h-20 flex-shrink-0"></div>
+      </div>
+      <div className="mt-4 text-center hidden print:block">
+        <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN</h2>
+      </div>
+
+      {/* Main Header */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 print:hidden">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <Award className="text-blue-600 dark:text-blue-400" size={28} />
+            Kesiswaan & Kedisiplinan Sekolah
+          </h1>
+          <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">
+            Dashboard pengawasan kesiswaan, jadwal guru piket per jam pelajaran, dan penerbitan dispensasi siswa.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <button
+            onClick={handleExportExcel}
+            className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors shadow-sm text-xs font-semibold flex items-center gap-2"
+          >
+            <FileSpreadsheet size={16} />
+            Export Excel
+          </button>
+
+          <button
+            onClick={handlePrintPDF}
+            className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-xs font-semibold flex items-center gap-2"
+          >
+            <Printer size={16} />
+            Cetak PDF Rekap
+          </button>
+
+          <button
+            onClick={handleOpenCreate}
+            className="px-4 py-2 bg-blue-700 text-white rounded-xl hover:bg-blue-800 transition-colors shadow-sm text-xs font-bold flex items-center gap-2"
+          >
+            <Plus size={16} />
+            Terbitkan Dispensasi
+          </button>
+        </div>
+      </div>
+
+      {/* Executive Overview Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg">
+            {stats.tingkatKehadiranPercent}%
+          </div>
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Tingkat Kehadiran Sekolah</p>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Rata-Rata Bulan Ini</h3>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <AlertTriangle size={24} />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Siswa Red-Flag BK</p>
+            <h3 className="text-xl font-bold text-rose-600 dark:text-rose-400">{stats.totalRedFlag} Siswa</h3>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <UserCheck size={24} />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Master Guru Piket</p>
+            <h3 className="text-xl font-bold text-amber-600 dark:text-amber-400">{guruPiketList.length} Jadwal</h3>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <Award size={24} />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Surat Dispensasi Active</p>
+            <h3 className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{dispensasiList.length} Surat</h3>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-slate-800 pb-2 print:hidden">
+        <button
+          onClick={() => setActiveTab("kedisiplinan")}
+          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+            activeTab === "kedisiplinan"
+              ? "bg-blue-600 text-white shadow-sm"
+              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+          }`}
+        >
+          <ShieldCheck size={16} />
+          Leaderboard Kedisiplinan Kelas
+        </button>
+
+        <button
+          onClick={() => setActiveTab("dispensasi")}
+          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+            activeTab === "dispensasi"
+              ? "bg-blue-600 text-white shadow-sm"
+              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+          }`}
+        >
+          <Award size={16} />
+          Buku Dispensasi Kesiswaan
+        </button>
+      </div>
+
+      {/* TAB 1: KEDISIPLINAN KELAS LEADERBOARD */}
+      {activeTab === "kedisiplinan" && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-6 space-y-4">
+          <div>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">Peringkat Kehadiran & Kedisiplinan Kelas</h2>
+            <p className="text-xs text-gray-500">Peringkat kelas berdasarkan persentase siswa hadir dan jumlah alpa.</p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300">
+              <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold">
+                <tr>
+                  <th className="px-5 py-3.5">Peringkat</th>
+                  <th className="px-5 py-3.5">Nama Kelas</th>
+                  <th className="px-5 py-3.5">Wali Kelas</th>
+                  <th className="px-5 py-3.5 text-center">Total Siswa</th>
+                  <th className="px-5 py-3.5 text-center">Sakit / Izin</th>
+                  <th className="px-5 py-3.5 text-center">Jumlah Alpa</th>
+                  <th className="px-5 py-3.5 text-center">Tingkat Kehadiran</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                {classLeaderboard.map((item, idx) => (
+                  <tr key={item.kelasId} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white">#{idx + 1}</td>
+                    <td className="px-5 py-3.5 font-bold text-blue-600 dark:text-blue-400">{item.namaKelas}</td>
+                    <td className="px-5 py-3.5 font-medium">{item.waliKelas}</td>
+                    <td className="px-5 py-3.5 text-center font-semibold">{item.totalSiswa} Siswa</td>
+                    <td className="px-5 py-3.5 text-center font-semibold text-amber-600">{item.sakitIzinCount}</td>
+                    <td className="px-5 py-3.5 text-center font-semibold text-rose-600">{item.alpaCount}</td>
+                    <td className="px-5 py-3.5 text-center font-bold">
+                      <span className={`px-3 py-1 rounded-full text-xs ${
+                        item.kehadiranPercent >= 95
+                          ? "bg-emerald-100 text-emerald-700"
+                          : item.kehadiranPercent >= 85
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-rose-100 text-rose-700"
+                      }`}>
+                        {item.kehadiranPercent}%
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: BUKU DISPENSASI KESISWAAN */}
+      {activeTab === "dispensasi" && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <h2 className="text-base font-bold text-gray-900 dark:text-white">Buku Register Surat Dispensasi Kesiswaan</h2>
+              <p className="text-xs text-gray-500">Surat Izin Resmi Kesiswaan untuk Lomba, Ekstrakurikuler, dan Tugas Sekolah.</p>
+            </div>
+            <button
+              onClick={handleOpenCreate}
+              className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 text-xs font-semibold flex items-center gap-1.5"
+            >
+              <Plus size={15} />
+              Tambah Dispensasi
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300">
+              <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold">
+                <tr>
+                  <th className="px-5 py-3.5">No Surat</th>
+                  <th className="px-5 py-3.5">Nama Kegiatan</th>
+                  <th className="px-5 py-3.5">Guru Piket Bertugas</th>
+                  <th className="px-5 py-3.5">Pejabat Penyetuju</th>
+                  <th className="px-5 py-3.5">Waktu Pelaksanaan</th>
+                  <th className="px-5 py-3.5 text-center">Jumlah Siswa</th>
+                  <th className="px-5 py-3.5 text-center">Cetak</th>
+                  <th className="px-5 py-3.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                {dispensasiList.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-6 py-8 text-center text-gray-400">
+                      Belum ada surat dispensasi yang diterbitkan.
+                    </td>
+                  </tr>
+                ) : (
+                  dispensasiList.map((item) => (
+                    <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
+                      <td className="px-5 py-3.5 font-bold text-blue-700 dark:text-blue-300">{item.noSurat}</td>
+                      <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white">{item.namaKegiatan}</td>
+                      <td className="px-5 py-3.5 text-xs font-semibold text-gray-700 dark:text-slate-300">
+                        {item.guruPiket?.nama || "Guru Piket Terjadwal"}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs">
+                        <div className="font-bold text-gray-900 dark:text-white">{item.penyetuju?.nama || item.wakaKesiswaan || "Waka Kesiswaan"}</div>
+                        <div className="text-gray-400 text-[11px]">{item.penyetujuJabatan || "Waka Kesiswaan"}</div>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-medium">
+                        {new Date(item.tanggalMulai).toLocaleDateString("id-ID")} s/d {new Date(item.tanggalSelesai).toLocaleDateString("id-ID")}
+                      </td>
+                      <td className="px-5 py-3.5 text-center font-bold text-blue-600">
+                        {item.siswaList.length} Siswa
+                      </td>
+                      <td className="px-5 py-3.5 text-center">
+                        <button
+                          onClick={() => setPrintSuratItem(item)}
+                          className="px-3 py-1 bg-blue-50 border border-blue-200 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100 transition-colors inline-flex items-center gap-1"
+                        >
+                          <Printer size={13} />
+                          Cetak Surat
+                        </button>
+                      </td>
+                      <td className="px-5 py-3.5 text-center">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            onClick={() => handleOpenEdit(item)}
+                            className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
+                            title="Edit Surat Dispensasi"
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteDispensasi(item.id)}
+                            className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
+                            title="Hapus Surat Dispensasi"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Form Terbit / Edit Surat Dispensasi Kesiswaan */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+              {editingItem ? "Edit Surat Dispensasi Kesiswaan" : "Terbitkan Surat Dispensasi Kesiswaan Baru"}
+            </h3>
+
+            <form onSubmit={handleSubmitDispensasi} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Nomor Surat Dispensasi</label>
+                <input
+                  type="text"
+                  required
+                  value={noSurat}
+                  onChange={(e) => setNoSurat(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Nama Lomba / Kegiatan Kesiswaan</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Misal: Lomba O2SN Atletik Tingkat Provinsi"
+                  value={namaKegiatan}
+                  onChange={(e) => setNamaKegiatan(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Penyelenggara Kegiatan</label>
+                <input
+                  type="text"
+                  placeholder="Misal: Dinas Pendidikan & Kebudayaan"
+                  value={penyelenggara}
+                  onChange={(e) => setPenyelenggara(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Guru Piket Pelaksana (Tanda Tangan Kiri)</label>
+                  <select
+                    value={guruPiketId}
+                    onChange={(e) => setGuruPiketId(e.target.value)}
+                    className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-xs font-bold"
+                  >
+                    {gurus.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.nama} ({g.nip})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Pejabat Penyetuju (Tanda Tangan Kanan)</label>
+                  <select
+                    value={penyetujuId}
+                    onChange={(e) => setPenyetujuId(e.target.value)}
+                    className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-xs font-bold"
+                  >
+                    {gurus.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.nama} ({g.nip})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Jabatan Pejabat Penyetuju (Kanan)</label>
+                <select
+                  value={penyetujuJabatan}
+                  onChange={(e) => setPenyetujuJabatan(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-xs font-bold mb-1"
+                >
+                  <option value="Wakil Kepala Sekolah Bidang Kesiswaan">Wakil Kepala Sekolah Bidang Kesiswaan</option>
+                  <option value="Ketua Tim Ketertiban & Kedisiplinan (Tim Tatib)">Ketua Tim Ketertiban & Kedisiplinan (Tim Tatib)</option>
+                  <option value="Koordinator Guru Piket Kesiswaan">Koordinator Guru Piket Kesiswaan</option>
+                  <option value="Guru Piket Utama Kesiswaan">Guru Piket Utama Kesiswaan</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Tanggal Mulai</label>
+                  <input
+                    type="date"
+                    required
+                    value={tanggalMulai}
+                    onChange={(e) => setTanggalMulai(e.target.value)}
+                    className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Tanggal Selesai</label>
+                  <input
+                    type="date"
+                    required
+                    value={tanggalSelesai}
+                    onChange={(e) => setTanggalSelesai(e.target.value)}
+                    className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                  Redaksi Kalimat Pembuka Surat
+                </label>
+                <textarea
+                  rows={2}
+                  value={kalimatPembuka}
+                  onChange={(e) => setKalimatPembuka(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-xs leading-relaxed"
+                  placeholder="Ketik kalimat pembuka surat dispensasi..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                  Redaksi Kalimat Penutup Surat
+                </label>
+                <textarea
+                  rows={2}
+                  value={kalimatPenutup}
+                  onChange={(e) => setKalimatPenutup(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-xs leading-relaxed"
+                  placeholder="Ketik kalimat penutup surat dispensasi..."
+                />
+              </div>
+
+              {/* Panel Pilih Siswa (Multiselect dengan Filter) */}
+              <div className="p-3 bg-gray-50 dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2">
+                <label className="block text-xs font-bold text-gray-900 dark:text-white">
+                  Pilih Siswa Penerima Dispensasi ({selectedSiswaIds.length} Siswa Dipilih)
+                </label>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={filterKelasId}
+                    onChange={(e) => setFilterKelasId(e.target.value)}
+                    className="px-2.5 py-1.5 bg-white dark:bg-slate-900 border rounded-lg text-xs"
+                  >
+                    <option value="">Semua Kelas</option>
+                    {kelases.map((k) => (
+                      <option key={k.id} value={k.id}>{k.nama}</option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="text"
+                    placeholder="Cari siswa..."
+                    value={searchSiswa}
+                    onChange={(e) => setSearchSiswa(e.target.value)}
+                    className="px-2.5 py-1.5 bg-white dark:bg-slate-900 border rounded-lg text-xs"
+                  />
+                </div>
+
+                <div className="max-h-40 overflow-y-auto space-y-1 pt-1">
+                  {filteredSiswas.map((s) => {
+                    const isChecked = selectedSiswaIds.includes(s.id);
+                    return (
+                      <label
+                        key={s.id}
+                        onClick={() => handleToggleSiswa(s.id)}
+                        className={`flex items-center justify-between p-2 rounded-lg text-xs cursor-pointer border transition-colors ${
+                          isChecked
+                            ? "bg-blue-50 border-blue-300 font-bold text-blue-900"
+                            : "bg-white dark:bg-slate-900 border-gray-200 text-gray-700 dark:text-slate-300"
+                        }`}
+                      >
+                        <span>{s.nama} ({s.kelas?.nama || "-"})</span>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => {}}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 rounded-xl text-sm font-medium"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                >
+                  {loading && <Loader2 size={16} className="animate-spin" />}
+                  Simpan Surat Dispensasi
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Form CRUD Guru Piket */}
+      {isModalPiketOpen && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <UserCheck className="text-blue-600" size={20} />
+              {editingPiketItem ? "Edit Jadwal Guru Piket" : "Tambah Jadwal Guru Piket Baru"}
+            </h3>
+
+            <form onSubmit={handleSubmitPiket} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Hari Piket</label>
+                <select
+                  value={piketHari}
+                  onChange={(e) => setPiketHari(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm font-bold"
+                >
+                  <option value="Senin">Senin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Kamis">Kamis</option>
+                  <option value="Jumat">Jumat</option>
+                  <option value="Sabtu">Sabtu</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Pilih Guru Piket</label>
+                <select
+                  required
+                  value={piketGuruId}
+                  onChange={(e) => setPiketGuruId(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm font-bold"
+                >
+                  {gurus.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.nama} ({g.nip})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Peran / Jabatan Piket</label>
+                <select
+                  value={piketPeran}
+                  onChange={(e) => setPiketPeran(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm font-bold"
+                >
+                  <option value="Piket Waka Kesiswaan">Piket Waka Kesiswaan</option>
+                  <option value="Piket Tim Tatib">Piket Tim Tatib / Ketertiban</option>
+                  <option value="Piket Guru">Piket Guru Pengampu</option>
+                  <option value="Koordinator Piket">Koordinator Piket</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Jam Ke (Mulai)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="12"
+                    required
+                    value={piketJamMulai}
+                    onChange={(e) => setPiketJamMulai(Number(e.target.value))}
+                    className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Jam Ke (Selesai)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="12"
+                    required
+                    value={piketJamSelesai}
+                    onChange={(e) => setPiketJamSelesai(Number(e.target.value))}
+                    className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Lokasi Piket / Pos Jaga</label>
+                <input
+                  type="text"
+                  placeholder="Misal: Lobi Utama / Gerbang Depan"
+                  value={piketLokasi}
+                  onChange={(e) => setPiketLokasi(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Keterangan Opsional</label>
+                <input
+                  type="text"
+                  placeholder="Misal: Bertugas di lobi utama jam ke 1 - 4"
+                  value={piketKeterangan}
+                  onChange={(e) => setPiketKeterangan(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 rounded-xl text-sm"
+                />
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsModalPiketOpen(false)}
+                  className="px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 rounded-xl text-sm font-medium"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                >
+                  {loading && <Loader2 size={16} className="animate-spin" />}
+                  Simpan Guru Piket
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

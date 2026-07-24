@@ -1,0 +1,430 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  KEPALA_SEKOLAH
+  WAKIL_KEPALA_SEKOLAH
+  WAKA_KURIKULUM
+  WAKA_KESISWAAN
+  WALI_KELAS
+  GURU_BK
+  GURU_PIKET
+  GURU_MAPEL
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique // For login (NIP/NIY/NISN/Admin ID)
+  password  String
+  name      String
+  role      Role     @default(GURU_MAPEL)
+  mustChangePassword Boolean @default(true)
+  
+  // Relations
+  guru      Guru?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TahunAjaran {
+  id        String   @id @default(uuid())
+  nama      String   // e.g., "2026/2027"
+  semester  Int      // 1 (Ganjil), 2 (Genap)
+  isActive  Boolean  @default(false)
+  
+  kelas     Kelas[]
+  jadwal    Jadwal[]
+  absensi   Absensi[]
+  jurnal    Jurnal[]
+  nilai     Nilai[]
+  nilaiEkstra NilaiEkstra[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Jurusan {
+  id        String   @id @default(uuid())
+  kode      String   @unique
+  nama      String
+  kelas     Kelas[]
+}
+
+model Kelas {
+  id            String   @id @default(uuid())
+  nama          String   // e.g., "X IPA 1"
+  tingkat       Int      // 10, 11, 12
+  
+  jurusanId     String
+  jurusan       Jurusan  @relation(fields: [jurusanId], references: [id])
+  
+  tahunAjaranId String
+  tahunAjaran   TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+  
+  waliKelasId   String?
+  waliKelas     Guru?    @relation("WaliKelas", fields: [waliKelasId], references: [id])
+
+  siswa         Siswa[]
+  jadwal        Jadwal[]
+  absensi       Absensi[]
+  jurnal        Jurnal[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Siswa {
+  id        String   @id @default(uuid())
+  nisn      String   @unique
+  nama      String
+  
+  kelasId   String?
+  kelas     Kelas?   @relation(fields: [kelasId], references: [id])
+  
+  absensi   AbsensiSiswa[]
+  nilai     Nilai[]
+  konselingBK KonselingBK[]
+  pelanggaran PelanggaranSiswa[]
+  nilaiEkstra NilaiEkstra[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Guru {
+  id        String   @id @default(uuid())
+  nip       String   @unique
+  nama      String
+  
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id])
+  
+  kelasWali Kelas[]  @relation("WaliKelas")
+  
+  jadwal    Jadwal[]
+  jurnal    Jurnal[]
+  konselingBK KonselingBK[]
+  pelanggaranDilaporkan PelanggaranSiswa[]
+  piket     GuruPiket[]
+  dispensasiPiket DispensasiKesiswaan[] @relation("GuruPiketDispensasi")
+  dispensasiPenyetuju DispensasiKesiswaan[] @relation("PenyetujuDispensasi")
+  pembinaEkstra PembinaEkstrakurikuler[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Mapel {
+  id        String   @id @default(uuid())
+  kode      String   @unique
+  nama      String
+  
+  jadwal    Jadwal[]
+  jurnal    Jurnal[]
+  nilai     Nilai[]
+}
+
+model Jadwal {
+  id            String   @id @default(uuid())
+  hari          String   // Senin, Selasa, etc.
+  jamMulai      String   // e.g., "07:00"
+  jamSelesai    String   // e.g., "08:30"
+  
+  guruId        String
+  guru          Guru     @relation(fields: [guruId], references: [id])
+  
+  mapelId       String
+  mapel         Mapel    @relation(fields: [mapelId], references: [id])
+  
+  kelasId       String
+  kelas         Kelas    @relation(fields: [kelasId], references: [id])
+
+  tahunAjaranId String
+  tahunAjaran   TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+}
+
+model Absensi {
+  id            String   @id @default(uuid())
+  tanggal       DateTime
+  jamMulai      String
+  jamSelesai    String
+  
+  kelasId       String
+  kelas         Kelas    @relation(fields: [kelasId], references: [id])
+  
+  tahunAjaranId String
+  tahunAjaran   TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+  
+  detail        AbsensiSiswa[]
+  
+  jurnal        Jurnal?
+}
+
+enum StatusKehadiran {
+  HADIR
+  SAKIT
+  IZIN
+  ALPA
+}
+
+model AbsensiSiswa {
+  id          String   @id @default(uuid())
+  
+  absensiId   String
+  absensi     Absensi  @relation(fields: [absensiId], references: [id], onDelete: Cascade)
+  
+  siswaId     String
+  siswa       Siswa    @relation(fields: [siswaId], references: [id])
+  
+  status      StatusKehadiran @default(HADIR)
+  keterangan  String?
+}
+
+model Jurnal {
+  id            String   @id @default(uuid())
+  tanggal       DateTime
+  jamMulai      String
+  jamSelesai    String
+  
+  statusPembelajaran String // e.g., "Tatap Muka", "Daring", "Tugas"
+  materi        String
+  catatan       String?
+  
+  guruId        String
+  guru          Guru     @relation(fields: [guruId], references: [id])
+  
+  mapelId       String
+  mapel         Mapel    @relation(fields: [mapelId], references: [id])
+  
+  kelasId       String
+  kelas         Kelas    @relation(fields: [kelasId], references: [id])
+
+  tahunAjaranId String
+  tahunAjaran   TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+  
+  // Link to Absensi to automatically get "Siswa Tidak Hadir"
+  absensiId     String?  @unique
+  absensi       Absensi? @relation(fields: [absensiId], references: [id])
+}
+
+enum TipeNilai {
+  HARIAN
+  UTS
+  UAS
+  CUSTOM
+}
+
+model Nilai {
+  id            String   @id @default(uuid())
+  tipe          TipeNilai
+  namaPenilaian String?  // e.g., "Tugas 1", "Kuis 1"
+  score         Float
+  
+  siswaId       String
+  siswa         Siswa    @relation(fields: [siswaId], references: [id])
+  
+  mapelId       String
+  mapel         Mapel    @relation(fields: [mapelId], references: [id])
+  
+  tahunAjaranId String
+  tahunAjaran   TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+}
+
+model PengaturanSekolah {
+  id        String   @id @default(uuid())
+  nama      String
+  alamat    String
+  email     String
+  website   String
+  noTelp          String
+  logoUrl         String?
+  kepalaSekolah   String?
+  nipKepalaSekolah String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JamPelajaran {
+  id         String   @id @default(uuid())
+  hari       String   @default("Semua Hari") // "Semua Hari", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
+  jamKe      Int      // e.g., 1, 2, 3... 10
+  jamMulai   String   // e.g., "07:00"
+  jamSelesai String   // e.g., "07:45"
+  keterangan String?  // e.g., "KBM", "Upacara", "Istirahat"
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([hari, jamKe])
+}
+
+model KonselingBK {
+  id                 String   @id @default(uuid())
+  tanggal            DateTime @default(now())
+  
+  siswaId            String
+  siswa              Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  
+  jenisKonseling     String   // "Presensi/Kedisiplinan", "Masalah Belajar", "Pribadi/Perilaku", "Sosial", "Karir"
+  deskripsi          String
+  solusiTindakLanjut String?
+  status             String   @default("Dalam Proses") // "Dalam Proses", "Selesai", "Perlu Panggilan Ortu"
+  
+  panggilanOrtu      Boolean  @default(false)
+  tanggalPanggilan    DateTime?
+  noSuratPanggilan    String?
+
+  guruBkId           String?
+  guruBk             Guru?    @relation(fields: [guruBkId], references: [id])
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model DispensasiKesiswaan {
+  id               String   @id @default(uuid())
+  noSurat          String   @unique
+  namaKegiatan     String   // e.g., "Lomba O2SN Tingkat Provinsi", "Kejuaraan Pramuka"
+  penyelenggara    String?
+  tanggalMulai     DateTime
+  tanggalSelesai   DateTime
+  keterangan       String?
+  
+  kalimatPembuka   String?
+  kalimatPenutup   String?
+  
+  guruPiketId      String?
+  guruPiket        Guru?    @relation("GuruPiketDispensasi", fields: [guruPiketId], references: [id])
+  
+  penyetujuId      String?
+  penyetuju        Guru?    @relation("PenyetujuDispensasi", fields: [penyetujuId], references: [id])
+  penyetujuJabatan String?  @default("Wakil Kepala Sekolah Bidang Kesiswaan")
+  
+  wakaKesiswaan    String?  // Field legacy fallback
+
+  siswaIds         String[]
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model PelanggaranSiswa {
+  id               String   @id @default(uuid())
+  tanggal          DateTime @default(now())
+  
+  siswaId          String
+  siswa            Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  
+  kategori         String   // "Kedisiplinan & Waktu", "Seragam & Kerapian", "Sikap & Perilaku", "Pelanggaran Berat"
+  namaPelanggaran  String   // e.g., "Terlambat Masuk Sekolah", "Tindik/Rambut Tidak Sesuai"
+  poin             Int      @default(5)
+  keterangan       String?
+  
+  pelaporId        String?
+  pelapor          Guru?    @relation(fields: [pelaporId], references: [id])
+  
+  tindakLanjut     String?  // e.g., "Pembinaan Guru BK", "Surat SP 1"
+  status           String   @default("Dilaporkan") // "Dilaporkan", "Dalam Pembinaan", "Selesai / Tuntas"
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Notifikasi {
+  id             String   @id @default(uuid())
+  judul          String
+  pesan          String
+  kategori       String   @default("PENGUMUMAN") // "PENGUMUMAN", "INFO", "JADWAL", "PERINGATAN"
+  targetRole     String   @default("ALL") // "ALL", "GURU", "WALI_KELAS", "GURU_BK", "WAKIL_KEPALA_SEKOLAH"
+  link           String?  // e.g., "/dashboard/bk"
+  
+  readBy         String[] // Array of User IDs who marked as read
+
+  senderNama     String?  @default("Pihak Sekolah")
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model GuruPiket {
+  id           String   @id @default(uuid())
+  hari         String   // "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
+  
+  guruId       String
+  guru         Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  
+  jamMulai     Int      @default(1)
+  jamSelesai   Int      @default(10)
+  peranPiket   String   @default("Piket Guru") // "Piket Waka", "Piket Tim Tatib", "Piket Guru", "Koordinator Piket"
+  
+  lokasiPiket  String?  // e.g., "Lobi Utama", "Gerbang Depan"
+  keterangan   String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model HakAksesRole {
+  id          String   @id @default(uuid())
+  role        Role     @unique
+  permissions Json
+  updatedAt   DateTime @updatedAt
+}
+
+model Ekstrakurikuler {
+  id          String   @id @default(uuid())
+  kode        String   @unique
+  nama        String
+  kategori    String?  // Wajib, Pilihan
+  deskripsi   String?
+  
+  pembina     PembinaEkstrakurikuler[]
+  nilai       NilaiEkstra[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PembinaEkstrakurikuler {
+  id              String   @id @default(uuid())
+  ekstrakurikulerId String
+  ekstrakurikuler Ekstrakurikuler @relation(fields: [ekstrakurikulerId], references: [id], onDelete: Cascade)
+  
+  isInternal      Boolean  @default(true) // If true, links to Guru. If false, uses namaEksternal
+  guruId          String?
+  guru            Guru?    @relation(fields: [guruId], references: [id])
+  namaEksternal   String?
+  noTelp          String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model NilaiEkstra {
+  id              String   @id @default(uuid())
+  siswaId         String
+  siswa           Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  
+  ekstrakurikulerId String
+  ekstrakurikuler Ekstrakurikuler @relation(fields: [ekstrakurikulerId], references: [id], onDelete: Cascade)
+  
+  tahunAjaranId   String
+  tahunAjaran     TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+  
+  nilai           String   // A, B, C, D atau Sangat Baik, Baik, Cukup, Kurang
+  deskripsi       String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([siswaId, ekstrakurikulerId, tahunAjaranId])
+}

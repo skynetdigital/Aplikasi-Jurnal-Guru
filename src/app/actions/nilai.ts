@@ -1,0 +1,128 @@
+"use server";
+
+import { requireAuth } from "@/lib/auth-guard";
+
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+
+export async function saveNilaiBulk(data: {
+  mapelId: string;
+  tipe: "HARIAN" | "UTS" | "UAS" | "CUSTOM";
+  namaPenilaian?: string;
+  detail: { siswaId: string; score: number }[];
+}) {
+  try {
+    await requireAuth();
+    const ta = await prisma.tahunAjaran.findFirst({ where: { isActive: true } });
+    if (!ta) return { error: "Tidak ada Tahun Ajaran aktif!" };
+
+    for (const d of data.detail) {
+      await prisma.nilai.create({
+        data: {
+          siswaId: d.siswaId,
+          mapelId: data.mapelId,
+          tipe: data.tipe,
+          namaPenilaian: data.namaPenilaian || data.tipe,
+          score: d.score,
+          tahunAjaranId: ta.id,
+        },
+      });
+    }
+
+    revalidatePath("/dashboard/nilai");
+    return { success: true };
+  } catch (error: any) {
+    if (error.message?.includes("Akses ditolak") || error.message?.includes("Sesi")) {
+      return { error: error.message };
+    }
+    return { error: "Terjadi kesalahan pada server. Silakan coba lagi." };
+  }
+}
+
+export async function importNilai(data: any[]) {
+  try {
+    await requireAuth();
+    let successCount = 0;
+    const errors: string[] = [];
+
+    let ta = await prisma.tahunAjaran.findFirst({ where: { isActive: true } });
+    if (!ta) {
+      ta = await prisma.tahunAjaran.create({
+        data: { nama: "2026/2027", semester: 1, isActive: true },
+      });
+    }
+
+    for (const item of data) {
+      if ((item.nisn || item.nama_siswa || item.siswa) && item.nilai !== undefined) {
+        const nisnQuery = String(item.nisn || "").trim();
+        const namaQuery = String(item.nama_siswa || item.siswa || "").trim();
+        const mapelQuery = String(item.mapel || item.kode_mapel || "").trim();
+        const scoreNum = parseFloat(String(item.nilai || item.skor || 0));
+
+        // Resolusi Siswa
+        const siswaObj = await prisma.siswa.findFirst({
+          where: {
+            OR: [
+              { nisn: { equals: nisnQuery, mode: "insensitive" } },
+              { nama: { equals: namaQuery, mode: "insensitive" } },
+            ],
+          },
+        });
+
+        if (!siswaObj) {
+          errors.push(`Row '${namaQuery || nisnQuery}': Siswa tidak ditemukan!`);
+          continue;
+        }
+
+        // Resolusi Mapel
+        let mapelId = "";
+        if (mapelQuery) {
+          const mapelObj = await prisma.mapel.findFirst({
+            where: {
+              OR: [
+                { kode: { equals: mapelQuery, mode: "insensitive" } },
+                { nama: { equals: mapelQuery, mode: "insensitive" } },
+              ],
+            },
+          });
+          if (mapelObj) mapelId = mapelObj.id;
+        }
+
+        // Jika mapel tak diisi di row, ambil mapel pertama di DB
+        if (!mapelId) {
+          const firstMapel = await prisma.mapel.findFirst();
+          if (firstMapel) mapelId = firstMapel.id;
+        }
+
+        if (!mapelId) {
+          errors.push(`Row '${namaQuery}': Mata pelajaran tidak valid!`);
+          continue;
+        }
+
+        const tipeInput = String(item.kategori || item.tipe || "HARIAN").toUpperCase() as any;
+        const validTipe = ["HARIAN", "UTS", "UAS", "CUSTOM"].includes(tipeInput) ? tipeInput : "HARIAN";
+        const namaPenilaian = String(item.nama_penilaian || item.penilaian || validTipe).trim();
+
+        await prisma.nilai.create({
+          data: {
+            siswaId: siswaObj.id,
+            mapelId,
+            tipe: validTipe,
+            namaPenilaian,
+            score: isNaN(scoreNum) ? 0 : scoreNum,
+            tahunAjaranId: ta.id,
+          },
+        });
+        successCount++;
+      }
+    }
+
+    revalidatePath("/dashboard/nilai");
+    return { success: true, count: successCount, errors };
+  } catch (error: any) {
+    if (error.message?.includes("Akses ditolak") || error.message?.includes("Sesi")) {
+      return { error: error.message };
+    }
+    return { error: "Terjadi kesalahan pada server. Silakan coba lagi." };
+  }
+}
