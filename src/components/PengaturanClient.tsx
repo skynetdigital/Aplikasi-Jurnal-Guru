@@ -364,6 +364,20 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
               </div>
             </div>
 
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Website Resmi</label>
+              <div className="relative">
+                <Globe className="absolute left-3.5 top-3 text-gray-400" size={18} />
+                <input
+                  type="url"
+                  value={form.website}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                  className="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm"
+                  placeholder="https://www.sman1indonesia.sch.id"
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-gray-100">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nama Kepala Sekolah (Untuk TTD Laporan)</label>
