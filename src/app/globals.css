@@ -104,12 +104,16 @@ select:disabled {
    ----------------------------------------------------- */
 @media print {
   body, 
-  .dark, 
-  .dark *, 
-  * {
+  p, h1, h2, h3, h4, h5, h6, 
+  span, td, th, div, a, li {
     color: #000000 !important;
+  }
+  
+  * {
     text-shadow: none !important;
     box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
   }
   
   /* Reset Backgrounds in Dark Mode when Printing */
