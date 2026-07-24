@@ -13,14 +13,49 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "SIMAS - Sistem Informasi Manajemen Sekolah",
-    template: "%s | SIMAS",
-  },
-  description: "Sistem informasi digital untuk pengelolaan jurnal mengajar, presensi, penilaian, dan kedisiplinan siswa berbasis web.",
-  keywords: ["jurnal guru", "presensi siswa", "aplikasi sekolah", "sistem informasi"],
-};
+import { prisma } from "@/lib/prisma";
+
+export async function generateMetadata(): Promise<Metadata> {
+  let logoUrl = "/favicon.ico";
+  let namaSekolah = "SIMAS";
+  
+  try {
+    const pengaturan = await prisma.pengaturanSekolah.findFirst();
+    if (pengaturan?.logoUrl) logoUrl = pengaturan.logoUrl;
+    if (pengaturan?.nama) namaSekolah = pengaturan.nama;
+  } catch (error) {
+    console.error("Gagal mengambil pengaturan untuk metadata:", error);
+  }
+
+  return {
+    title: {
+      default: `${namaSekolah} - Sistem Informasi Manajemen Sekolah`,
+      template: `%s | ${namaSekolah}`,
+    },
+    description: "Sistem informasi digital untuk pengelolaan jurnal mengajar, presensi, penilaian, dan kedisiplinan siswa berbasis web.",
+    keywords: ["jurnal guru", "presensi siswa", "aplikasi sekolah", "sistem informasi"],
+    icons: {
+      icon: logoUrl,
+      apple: logoUrl,
+    },
+    openGraph: {
+      title: `${namaSekolah} - SIMAS`,
+      description: "Sistem informasi digital untuk pengelolaan jurnal mengajar, presensi, penilaian, dan kedisiplinan siswa berbasis web.",
+      url: "https://simasku.vercel.app/",
+      siteName: namaSekolah,
+      images: [
+        {
+          url: logoUrl,
+          width: 800,
+          height: 600,
+          alt: `Logo ${namaSekolah}`,
+        },
+      ],
+      locale: "id_ID",
+      type: "website",
+    },
+  };
+}
 
 export default function RootLayout({
   children,
