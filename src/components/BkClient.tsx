@@ -273,7 +273,7 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-slate-800 pb-2">
+      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-slate-800 pb-2 print:hidden">
         <button
           onClick={() => setActiveTab("jurnal")}
           className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
@@ -306,9 +306,9 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
 
       {/* TAB 1: JURNAL KONSELING */}
       {activeTab === "jurnal" && (
-        <div className="space-y-4">
+        <div className="space-y-4 print:space-y-0">
           {/* Filters */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center gap-3">
+          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center gap-3 print:hidden">
             <div className="relative flex-1 w-full">
               <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
               <input
@@ -335,22 +335,22 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
           </div>
 
           {/* Table Jurnal Konseling */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden print:border-none print:shadow-none print:bg-transparent">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300">
-                <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold">
+              <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:border-collapse">
+                <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:text-black">
                   <tr>
-                    <th className="px-5 py-3.5">Tanggal</th>
-                    <th className="px-5 py-3.5">Siswa</th>
-                    <th className="px-5 py-3.5">Jenis Konseling</th>
-                    <th className="px-5 py-3.5">Uraian Permasalahan</th>
-                    <th className="px-5 py-3.5">Solusi / Tindak Lanjut</th>
-                    <th className="px-5 py-3.5 text-center">Status</th>
-                    <th className="px-5 py-3.5 text-center">Surat SP</th>
-                    <th className="px-5 py-3.5 text-center">Aksi</th>
+                    <th className="px-5 py-3.5 print:border print:border-black">Tanggal</th>
+                    <th className="px-5 py-3.5 print:border print:border-black">Siswa</th>
+                    <th className="px-5 py-3.5 print:border print:border-black">Jenis Konseling</th>
+                    <th className="px-5 py-3.5 print:border print:border-black">Uraian Permasalahan</th>
+                    <th className="px-5 py-3.5 print:border print:border-black">Solusi / Tindak Lanjut</th>
+                    <th className="px-5 py-3.5 text-center print:border print:border-black">Status</th>
+                    <th className="px-5 py-3.5 text-center print:border print:border-black">Surat SP</th>
+                    <th className="px-5 py-3.5 text-center print:hidden">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-black">
                   {filteredKonseling.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-6 py-12 text-center text-gray-400">
@@ -359,27 +359,27 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                     </tr>
                   ) : (
                     filteredKonseling.map((item) => (
-                      <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-gray-500">
+                      <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-b print:border-black">
+                        <td className="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-gray-500 print:text-black print:border print:border-black">
                           {new Date(item.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                         </td>
-                        <td className="px-5 py-3.5">
-                          <p className="font-bold text-gray-900 dark:text-white">{item.siswa?.nama}</p>
-                          <p className="text-xs text-gray-500">{item.siswa?.nisn} • {item.siswa?.kelas?.nama || "-"}</p>
+                        <td className="px-5 py-3.5 print:border print:border-black">
+                          <p className="font-bold text-gray-900 dark:text-white print:text-black">{item.siswa?.nama}</p>
+                          <p className="text-xs text-gray-500 print:text-black">{item.siswa?.nisn} • {item.siswa?.kelas?.nama || "-"}</p>
                         </td>
-                        <td className="px-5 py-3.5">
-                          <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-lg">
+                        <td className="px-5 py-3.5 print:border print:border-black">
+                          <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-lg print:bg-transparent print:p-0 print:text-black">
                             {item.jenisKonseling}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-gray-700 dark:text-slate-300 max-w-xs truncate">
+                        <td className="px-5 py-3.5 text-xs text-gray-700 dark:text-slate-300 max-w-xs truncate print:text-black print:whitespace-normal print:border print:border-black">
                           {item.deskripsi}
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-gray-600 dark:text-slate-400 max-w-xs truncate">
+                        <td className="px-5 py-3.5 text-xs text-gray-600 dark:text-slate-400 max-w-xs truncate print:text-black print:whitespace-normal print:border print:border-black">
                           {item.solusiTindakLanjut || "-"}
                         </td>
-                        <td className="px-5 py-3.5 text-center">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                        <td className="px-5 py-3.5 text-center print:border print:border-black">
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold print:bg-transparent print:p-0 print:text-black ${
                             item.status === "Selesai"
                               ? "bg-emerald-100 text-emerald-700"
                               : "bg-amber-100 text-amber-700"
@@ -387,20 +387,25 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                             {item.status}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-center">
-                          {item.panggilanOrtu ? (
-                            <button
-                              onClick={() => setPrintSuratItem(item)}
-                              className="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold hover:bg-rose-100 transition-colors flex items-center gap-1 mx-auto"
-                            >
-                              <Printer size={13} />
-                              Cetak SP
-                            </button>
-                          ) : (
-                            <span className="text-xs text-gray-400">-</span>
-                          )}
+                        <td className="px-5 py-3.5 text-center print:border print:border-black">
+                          <div className="print:hidden">
+                            {item.panggilanOrtu ? (
+                              <button
+                                onClick={() => setPrintSuratItem(item)}
+                                className="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold hover:bg-rose-100 transition-colors flex items-center gap-1 mx-auto"
+                              >
+                                <Printer size={13} />
+                                Cetak SP
+                              </button>
+                            ) : (
+                              <span className="text-xs text-gray-400">-</span>
+                            )}
+                          </div>
+                          <div className="hidden print:block font-bold">
+                            {item.panggilanOrtu ? "Ya" : "-"}
+                          </div>
                         </td>
-                        <td className="px-5 py-3.5 text-center">
+                        <td className="px-5 py-3.5 text-center print:hidden">
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => handleOpenEdit(item)}
