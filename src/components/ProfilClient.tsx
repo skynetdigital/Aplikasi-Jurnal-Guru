@@ -72,7 +72,7 @@ export function ProfilClient({ user }: ProfilClientProps) {
               <BadgeCheck size={18} className="text-blue-600" />
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-0.5">
-              NIP / Username: <span className="text-gray-800 font-semibold">{user?.username}</span>
+              Username: <span className="text-gray-800 font-semibold">{user?.username}</span>
             </p>
             <span className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 bg-blue-50 text-blue-700 text-xs font-semibold rounded-lg">
               <ShieldCheck size={12} />
