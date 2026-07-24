@@ -12,7 +12,7 @@ export default function DashboardLayout({
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-300">
       <Sidebar />
       <div className="flex-1 lg:ml-72 flex flex-col min-h-screen transition-all duration-300">
-        <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 flex items-center justify-between sticky top-0 z-30 transition-colors duration-300 print:hidden">
+        <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 pl-16 pr-4 lg:px-6 flex items-center justify-between sticky top-0 z-30 transition-colors duration-300 print:hidden">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
             <span>Sistem Informasi Manajemen Sekolah</span>
           </div>
