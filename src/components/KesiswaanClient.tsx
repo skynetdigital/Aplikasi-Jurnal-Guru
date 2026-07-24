@@ -422,18 +422,18 @@ export function KesiswaanClient({
               <p>Dengan hormat,</p>
               <p>{printSuratItem.kalimatPembuka || DEFAULT_PEMBUKA}</p>
 
-              <div className="bg-blue-50/60 p-4 rounded-xl space-y-1 border border-blue-100 font-medium">
+              <div className="bg-blue-50/60 p-4 rounded-xl space-y-1 border border-blue-100 font-medium print:bg-transparent print:border-none print:p-0">
                 <div className="grid grid-cols-3">
-                  <span className="text-gray-600">Nama Kegiatan</span>
-                  <span className="col-span-2 font-bold text-blue-950">: {printSuratItem.namaKegiatan}</span>
+                  <span className="text-gray-600 print:text-black">Nama Kegiatan</span>
+                  <span className="col-span-2 font-bold text-blue-950 print:text-black">: {printSuratItem.namaKegiatan}</span>
                 </div>
                 <div className="grid grid-cols-3">
-                  <span className="text-gray-600">Penyelenggara</span>
-                  <span className="col-span-2">: {printSuratItem.penyelenggara || "-"}</span>
+                  <span className="text-gray-600 print:text-black">Penyelenggara</span>
+                  <span className="col-span-2 print:text-black">: {printSuratItem.penyelenggara || "-"}</span>
                 </div>
                 <div className="grid grid-cols-3">
-                  <span className="text-gray-600">Waktu Pelaksanaan</span>
-                  <span className="col-span-2 font-bold text-blue-950">
+                  <span className="text-gray-600 print:text-black">Waktu Pelaksanaan</span>
+                  <span className="col-span-2 font-bold text-blue-950 print:text-black">
                     : {new Date(printSuratItem.tanggalMulai).toLocaleDateString("id-ID")} s/d {new Date(printSuratItem.tanggalSelesai).toLocaleDateString("id-ID")}
                   </span>
                 </div>
@@ -463,19 +463,19 @@ export function KesiswaanClient({
                 </table>
               </div>
 
-              <p className="text-xs text-gray-500 italic pt-2">
+              <p className="text-xs text-gray-500 italic pt-2 print:text-black">
                 {printSuratItem.kalimatPenutup || DEFAULT_PENUTUP}
               </p>
             </div>
 
             {/* Tanda Tangan Ganda Dinamis: Guru Piket & Pejabat Penyetuju (Waka / Tim Tatib) */}
-            <div className="grid grid-cols-2 pt-6 text-center text-sm font-medium">
+            <div className="grid grid-cols-2 pt-6 text-center text-sm font-medium print:text-black">
               <div>
                 <p>Mengetahui / Memeriksa,</p>
                 <p className="font-semibold text-xs">Guru Piket Hari Ini</p>
                 <div className="h-16"></div>
                 <p className="font-bold underline">{printGuruPiket?.nama || "Guru Piket"}</p>
-                <p className="text-xs text-gray-500">NIP: {printGuruPiket?.nip || "-"}</p>
+                <p className="text-xs text-gray-500 print:text-black">NIP: {printGuruPiket?.nip || "-"}</p>
               </div>
 
               <div>
@@ -483,7 +483,7 @@ export function KesiswaanClient({
                 <p className="font-semibold text-xs">{printSuratItem.penyetujuJabatan || "Wakil Kepala Sekolah Bidang Kesiswaan"}</p>
                 <div className="h-16"></div>
                 <p className="font-bold underline">{printPenyetuju?.nama || printSuratItem.wakaKesiswaan || "Pejabat Penyetuju"}</p>
-                <p className="text-xs text-gray-500">NIP: {printPenyetuju?.nip || pengaturan?.nipKepalaSekolah || "-"}</p>
+                <p className="text-xs text-gray-500 print:text-black">NIP: {printPenyetuju?.nip || pengaturan?.nipKepalaSekolah || "-"}</p>
               </div>
             </div>
 
@@ -651,15 +651,15 @@ export function KesiswaanClient({
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-none">
                 {classLeaderboard.map((item, idx) => (
-                  <tr key={item.kelasId} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black">
-                    <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black">#{idx + 1}</td>
-                    <td className="px-5 py-3.5 font-bold text-blue-600 dark:text-blue-400 print:border print:border-black">{item.namaKelas}</td>
-                    <td className="px-5 py-3.5 font-medium print:border print:border-black">{item.waliKelas}</td>
-                    <td className="px-5 py-3.5 text-center font-semibold print:border print:border-black">{item.totalSiswa} Siswa</td>
-                    <td className="px-5 py-3.5 text-center font-semibold text-amber-600 print:border print:border-black">{item.sakitIzinCount}</td>
-                    <td className="px-5 py-3.5 text-center font-semibold text-rose-600 print:border print:border-black">{item.alpaCount}</td>
-                    <td className="px-5 py-3.5 text-center font-bold print:border print:border-black">
-                      <span className={`px-3 py-1 rounded-full text-xs print:bg-transparent print:text-black ${
+                  <tr key={item.kelasId} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
+                    <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black print:text-black">#{idx + 1}</td>
+                    <td className="px-5 py-3.5 font-bold text-blue-600 dark:text-blue-400 print:border print:border-black print:text-black">{item.namaKelas}</td>
+                    <td className="px-5 py-3.5 font-medium print:border print:border-black print:text-black">{item.waliKelas}</td>
+                    <td className="px-5 py-3.5 text-center font-semibold print:border print:border-black print:text-black">{item.totalSiswa} Siswa</td>
+                    <td className="px-5 py-3.5 text-center font-semibold text-amber-600 print:border print:border-black print:text-black">{item.sakitIzinCount}</td>
+                    <td className="px-5 py-3.5 text-center font-semibold text-rose-600 print:border print:border-black print:text-black">{item.alpaCount}</td>
+                    <td className="px-5 py-3.5 text-center font-bold print:border print:border-black print:text-black">
+                      <span className={`px-3 py-1 rounded-full text-xs print:bg-transparent print:text-black print:p-0 ${
                         item.kehadiranPercent >= 95
                           ? "bg-emerald-100 text-emerald-700"
                           : item.kehadiranPercent >= 85
@@ -718,19 +718,19 @@ export function KesiswaanClient({
                 ) : (
                   dispensasiList.map((item) => (
                     <tr key={item.id} className="hover:bg-gray-50/50 transition-colors print:border-black print:bg-transparent">
-                      <td className="px-5 py-3.5 font-bold text-blue-700 dark:text-blue-300 print:border print:border-black">{item.noSurat}</td>
-                      <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black">{item.namaKegiatan}</td>
-                      <td className="px-5 py-3.5 text-xs font-semibold text-gray-700 dark:text-slate-300 print:border print:border-black">
+                      <td className="px-5 py-3.5 font-bold text-blue-700 dark:text-blue-300 print:border print:border-black print:text-black">{item.noSurat}</td>
+                      <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black print:text-black">{item.namaKegiatan}</td>
+                      <td className="px-5 py-3.5 text-xs font-semibold text-gray-700 dark:text-slate-300 print:border print:border-black print:text-black">
                         {item.guruPiket?.nama || "Guru Piket Terjadwal"}
                       </td>
                       <td className="px-5 py-3.5 text-xs print:border print:border-black">
-                        <div className="font-bold text-gray-900 dark:text-white">{item.penyetuju?.nama || item.wakaKesiswaan || "Waka Kesiswaan"}</div>
+                        <div className="font-bold text-gray-900 dark:text-white print:text-black">{item.penyetuju?.nama || item.wakaKesiswaan || "Waka Kesiswaan"}</div>
                         <div className="text-gray-400 text-[11px] print:text-black">{item.penyetujuJabatan || "Waka Kesiswaan"}</div>
                       </td>
-                      <td className="px-5 py-3.5 text-xs font-medium print:border print:border-black">
+                      <td className="px-5 py-3.5 text-xs font-medium print:border print:border-black print:text-black">
                         {new Date(item.tanggalMulai).toLocaleDateString("id-ID")} s/d {new Date(item.tanggalSelesai).toLocaleDateString("id-ID")}
                       </td>
-                      <td className="px-5 py-3.5 text-center font-bold text-blue-600 print:border print:border-black">
+                      <td className="px-5 py-3.5 text-center font-bold text-blue-600 print:border print:border-black print:text-black">
                         {item.siswaList.length} Siswa
                       </td>
                       <td className="px-5 py-3.5 text-center print:hidden">

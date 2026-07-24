@@ -444,18 +444,18 @@ export function JadwalClient({
               <p>Dengan hormat,</p>
               <p>{printSuratItem.kalimatPembuka || DEFAULT_PEMBUKA}</p>
 
-              <div className="bg-blue-50/60 p-4 rounded-xl space-y-1 border border-blue-100 font-medium">
+              <div className="bg-blue-50/60 p-4 rounded-xl space-y-1 border border-blue-100 font-medium print:bg-transparent print:border-none print:p-0">
                 <div className="grid grid-cols-3">
-                  <span className="text-gray-600">Nama Kegiatan</span>
-                  <span className="col-span-2 font-bold text-blue-950">: {printSuratItem.namaKegiatan}</span>
+                  <span className="text-gray-600 print:text-black">Nama Kegiatan</span>
+                  <span className="col-span-2 font-bold text-blue-950 print:text-black">: {printSuratItem.namaKegiatan}</span>
                 </div>
                 <div className="grid grid-cols-3">
-                  <span className="text-gray-600">Penyelenggara</span>
-                  <span className="col-span-2">: {printSuratItem.penyelenggara || "-"}</span>
+                  <span className="text-gray-600 print:text-black">Penyelenggara</span>
+                  <span className="col-span-2 print:text-black">: {printSuratItem.penyelenggara || "-"}</span>
                 </div>
                 <div className="grid grid-cols-3">
-                  <span className="text-gray-600">Waktu Pelaksanaan</span>
-                  <span className="col-span-2 font-bold text-blue-950">
+                  <span className="text-gray-600 print:text-black">Waktu Pelaksanaan</span>
+                  <span className="col-span-2 font-bold text-blue-950 print:text-black">
                     : {new Date(printSuratItem.tanggalMulai).toLocaleDateString("id-ID")} s/d {new Date(printSuratItem.tanggalSelesai).toLocaleDateString("id-ID")}
                   </span>
                 </div>
@@ -485,19 +485,19 @@ export function JadwalClient({
                 </table>
               </div>
 
-              <p className="text-xs text-gray-500 italic pt-2">
+              <p className="text-xs text-gray-500 italic pt-2 print:text-black">
                 {printSuratItem.kalimatPenutup || DEFAULT_PENUTUP}
               </p>
             </div>
 
             {/* Tanda Tangan Ganda Dinamis: Guru Piket & Pejabat Penyetuju (Waka / Tim Tatib) */}
-            <div className="grid grid-cols-2 pt-6 text-center text-sm font-medium">
+            <div className="grid grid-cols-2 pt-6 text-center text-sm font-medium print:text-black">
               <div>
                 <p>Mengetahui / Memeriksa,</p>
                 <p className="font-semibold text-xs">Guru Piket Hari Ini</p>
                 <div className="h-16"></div>
                 <p className="font-bold underline">{printGuruPiket?.nama || "Guru Piket"}</p>
-                <p className="text-xs text-gray-500">NIP: {printGuruPiket?.nip || "-"}</p>
+                <p className="text-xs text-gray-500 print:text-black">NIP: {printGuruPiket?.nip || "-"}</p>
               </div>
 
               <div>
@@ -505,7 +505,7 @@ export function JadwalClient({
                 <p className="font-semibold text-xs">{printSuratItem.penyetujuJabatan || "Wakil Kepala Sekolah Bidang Kesiswaan"}</p>
                 <div className="h-16"></div>
                 <p className="font-bold underline">{printPenyetuju?.nama || printSuratItem.wakaKesiswaan || "Pejabat Penyetuju"}</p>
-                <p className="text-xs text-gray-500">NIP: {printPenyetuju?.nip || pengaturan?.nipKepalaSekolah || "-"}</p>
+                <p className="text-xs text-gray-500 print:text-black">NIP: {printPenyetuju?.nip || pengaturan?.nipKepalaSekolah || "-"}</p>
               </div>
             </div>
 
