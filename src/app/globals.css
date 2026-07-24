@@ -105,7 +105,22 @@ select:disabled {
 @media print {
   body, 
   p, h1, h2, h3, h4, h5, h6, 
-  span, td, th, div, a, li {
+  span, td, th, div, a, li, * {
+    color: #000000 !important;
+  }
+  
+  /* Force override any dark mode specific text colors */
+  .dark .text-gray-900,
+  .dark .text-slate-900,
+  .dark .text-gray-700,
+  .dark .text-gray-600,
+  .dark .text-slate-700,
+  .dark .text-slate-600,
+  .dark .text-gray-500,
+  .dark .text-slate-500,
+  .dark .text-gray-400,
+  .dark .text-slate-400,
+  .dark [class*="text-"] {
     color: #000000 !important;
   }
   
@@ -122,7 +137,8 @@ select:disabled {
   .dark .bg-slate-900,
   .dark .bg-white,
   .dark .bg-gray-50,
-  .dark .bg-slate-800 {
+  .dark .bg-slate-800,
+  .dark [class*="bg-"] {
     background-color: transparent !important;
     border-color: #000000 !important;
   }
