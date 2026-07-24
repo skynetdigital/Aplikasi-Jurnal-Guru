@@ -151,8 +151,8 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
       {/* Tabel Rekap */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden p-6 space-y-4 print:shadow-none print:border-none print:p-0 print:bg-transparent print:rounded-none">
         <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:text-black print:text-xs print:border-collapse print:border print:border-black">
-            <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:text-black">
+          <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:!text-black print:text-xs print:border-collapse print:border print:border-black">
+            <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
               <tr>
                 <th className="px-4 py-3 print:border print:border-black">No</th>
                 <th className="px-4 py-3 print:border print:border-black">Tanggal</th>
@@ -167,25 +167,25 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
             <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-none">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:text-black">
+                  <td colSpan={8} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:!text-black">
                     Tidak ada rekap jurnal ditemukan untuk filter ini
                   </td>
                 </tr>
               ) : (
                 filteredData.map((j, idx) => (
                   <tr key={j.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
-                    <td className="px-4 py-3 font-medium text-gray-900 dark:text-white print:border print:border-black print:text-black">{idx + 1}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">{new Date(j.tanggal).toLocaleDateString("id-ID")}</td>
-                    <td className="px-4 py-3 font-semibold print:border print:border-black print:text-black">{j.kelas.nama}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">{j.mapel.nama}</td>
-                    <td className="px-4 py-3 font-medium print:border print:border-black print:text-black">{j.guru.nama}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">{j.jamMulai} - {j.jamSelesai}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">
-                      <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded font-medium print:bg-transparent print:p-0 print:text-black">
+                    <td className="px-4 py-3 font-medium text-gray-900 dark:text-white print:border print:border-black print:!text-black">{idx + 1}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">{new Date(j.tanggal).toLocaleDateString("id-ID")}</td>
+                    <td className="px-4 py-3 font-semibold print:border print:border-black print:!text-black">{j.kelas.nama}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">{j.mapel.nama}</td>
+                    <td className="px-4 py-3 font-medium print:border print:border-black print:!text-black">{j.guru.nama}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">{j.jamMulai} - {j.jamSelesai}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">
+                      <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded font-medium print:bg-transparent print:p-0 print:!text-black">
                         {j.statusPembelajaran}
                       </span>
                     </td>
-                    <td className="px-4 py-3 max-w-xs truncate print:border print:border-black print:text-black">{j.materi}</td>
+                    <td className="px-4 py-3 max-w-xs truncate print:border print:border-black print:!text-black">{j.materi}</td>
                   </tr>
                 ))
               )}

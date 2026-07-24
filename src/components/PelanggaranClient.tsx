@@ -330,8 +330,8 @@ export function PelanggaranClient({
       {/* Tabel Pelanggaran Siswa */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-6 space-y-4 print:shadow-none print:border-none print:p-0 print:bg-transparent print:rounded-none">
         <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:text-black print:border-collapse print:border print:border-black">
-            <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:text-black">
+          <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:!text-black print:border-collapse print:border print:border-black">
+            <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
               <tr>
                 <th className="px-4 py-3.5 print:border print:border-black">Tanggal</th>
                 <th className="px-4 py-3.5 print:border print:border-black">NISN & Nama Siswa</th>
@@ -348,41 +348,41 @@ export function PelanggaranClient({
             <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-none">
               {filteredPelanggaran.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:text-black">
+                  <td colSpan={10} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:!text-black">
                     Belum ada catatan pelanggaran siswa yang dilaporkan.
                   </td>
                 </tr>
               ) : (
                 filteredPelanggaran.map((p) => (
                   <tr key={p.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
-                    <td className="px-4 py-3.5 text-xs font-semibold text-gray-500 print:border print:border-black print:text-black">{new Date(p.tanggal).toLocaleDateString("id-ID")}</td>
-                    <td className="px-4 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black print:text-black">
+                    <td className="px-4 py-3.5 text-xs font-semibold text-gray-500 print:border print:border-black print:!text-black">{new Date(p.tanggal).toLocaleDateString("id-ID")}</td>
+                    <td className="px-4 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black print:!text-black">
                       <div>{p.siswa?.nama}</div>
-                      <div className="text-xs font-normal text-gray-400 print:text-black">{p.siswa?.nisn}</div>
+                      <div className="text-xs font-normal text-gray-400 print:!text-black">{p.siswa?.nisn}</div>
                     </td>
-                    <td className="px-4 py-3.5 font-bold text-blue-600 dark:text-blue-400 print:border print:border-black print:text-black">{p.siswa?.kelas?.nama || "-"}</td>
+                    <td className="px-4 py-3.5 font-bold text-blue-600 dark:text-blue-400 print:border print:border-black print:!text-black">{p.siswa?.kelas?.nama || "-"}</td>
                     <td className="px-4 py-3.5 print:border print:border-black">
-                      <span className="px-2.5 py-1 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 text-xs font-semibold rounded-lg print:bg-transparent print:p-0 print:text-black">
+                      <span className="px-2.5 py-1 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 text-xs font-semibold rounded-lg print:bg-transparent print:p-0 print:!text-black">
                         {p.kategori}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 max-w-xs font-medium text-gray-800 dark:text-slate-200 print:border print:border-black print:text-black">
+                    <td className="px-4 py-3.5 max-w-xs font-medium text-gray-800 dark:text-slate-200 print:border print:border-black print:!text-black">
                       <div>{p.namaPelanggaran}</div>
-                      {p.keterangan && <div className="text-xs text-gray-400 italic mt-0.5 print:text-black">{p.keterangan}</div>}
+                      {p.keterangan && <div className="text-xs text-gray-400 italic mt-0.5 print:!text-black">{p.keterangan}</div>}
                     </td>
                     <td className="px-4 py-3.5 text-center print:border print:border-black">
-                      <span className="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold text-xs rounded-full print:bg-transparent print:p-0 print:text-black">
+                      <span className="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold text-xs rounded-full print:bg-transparent print:p-0 print:!text-black">
                         +{p.poin}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-gray-600 dark:text-slate-400 print:border print:border-black print:text-black">
+                    <td className="px-4 py-3.5 text-xs font-medium text-gray-600 dark:text-slate-400 print:border print:border-black print:!text-black">
                       {p.pelapor?.nama || "Guru/Staff"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-semibold text-blue-700 dark:text-blue-300 print:border print:border-black print:text-black">
+                    <td className="px-4 py-3.5 text-xs font-semibold text-blue-700 dark:text-blue-300 print:border print:border-black print:!text-black">
                       {p.tindakLanjut || "-"}
                     </td>
                     <td className="px-4 py-3.5 text-center print:border print:border-black">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold print:bg-transparent print:p-0 print:text-black ${
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold print:bg-transparent print:p-0 print:!text-black ${
                         p.status === "Selesai / Tuntas"
                           ? "bg-emerald-100 text-emerald-700"
                           : p.status === "Dalam Pembinaan"

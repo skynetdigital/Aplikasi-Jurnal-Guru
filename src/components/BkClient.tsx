@@ -343,7 +343,7 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden print:border-none print:shadow-none print:bg-transparent print:overflow-visible print:rounded-none">
             <div className="overflow-x-auto print:overflow-visible">
               <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:border-collapse print:border print:border-black">
-                <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:text-black">
+                <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
                   <tr>
                     <th className="px-5 py-3.5 w-12 text-center print:border print:border-black">No</th>
                     <th className="px-5 py-3.5 print:border print:border-black">Tanggal</th>
@@ -359,36 +359,36 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                 <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-black">
                   {filteredKonseling.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="px-6 py-12 text-center text-gray-400 print:py-4 print:border print:border-black print:text-black">
+                      <td colSpan={9} className="px-6 py-12 text-center text-gray-400 print:py-4 print:border print:border-black print:!text-black">
                         Belum ada catatan bimbingan konseling.
                       </td>
                     </tr>
                   ) : (
                     filteredKonseling.map((item, index) => (
                       <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-b print:border-black">
-                        <td className="px-5 py-3.5 text-center font-medium print:text-black print:border print:border-black">
+                        <td className="px-5 py-3.5 text-center font-medium print:!text-black print:border print:border-black">
                           {index + 1}
                         </td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-gray-500 print:text-black print:border print:border-black">
+                        <td className="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-gray-500 print:!text-black print:border print:border-black">
                           {new Date(item.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                         </td>
                         <td className="px-5 py-3.5 print:border print:border-black">
-                          <p className="font-bold text-gray-900 dark:text-white print:text-black">{item.siswa?.nama}</p>
-                          <p className="text-xs text-gray-500 print:text-black">{item.siswa?.nisn} • {item.siswa?.kelas?.nama || "-"}</p>
+                          <p className="font-bold text-gray-900 dark:text-white print:!text-black">{item.siswa?.nama}</p>
+                          <p className="text-xs text-gray-500 print:!text-black">{item.siswa?.nisn} • {item.siswa?.kelas?.nama || "-"}</p>
                         </td>
                         <td className="px-5 py-3.5 print:border print:border-black">
-                          <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-lg print:bg-transparent print:p-0 print:text-black">
+                          <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-lg print:bg-transparent print:p-0 print:!text-black">
                             {item.jenisKonseling}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-gray-700 dark:text-slate-300 max-w-xs truncate print:text-black print:whitespace-normal print:border print:border-black">
+                        <td className="px-5 py-3.5 text-xs text-gray-700 dark:text-slate-300 max-w-xs truncate print:!text-black print:whitespace-normal print:border print:border-black">
                           {item.deskripsi}
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-gray-600 dark:text-slate-400 max-w-xs truncate print:text-black print:whitespace-normal print:border print:border-black">
+                        <td className="px-5 py-3.5 text-xs text-gray-600 dark:text-slate-400 max-w-xs truncate print:!text-black print:whitespace-normal print:border print:border-black">
                           {item.solusiTindakLanjut || "-"}
                         </td>
                         <td className="px-5 py-3.5 text-center print:border print:border-black">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold print:bg-transparent print:p-0 print:text-black ${
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold print:bg-transparent print:p-0 print:!text-black ${
                             item.status === "Selesai"
                               ? "bg-emerald-100 text-emerald-700"
                               : "bg-amber-100 text-amber-700"
@@ -459,7 +459,7 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
 
           <div className="overflow-x-auto print:overflow-visible">
             <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:border-collapse print:border print:border-black">
-              <thead className="bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 text-xs uppercase font-semibold print:bg-transparent print:text-black">
+              <thead className="bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
                 <tr>
                   <th className="px-5 py-3 print:border print:border-black">No</th>
                   <th className="px-5 py-3 print:border print:border-black">NISN</th>
@@ -473,19 +473,19 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
               <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-black">
                 {redFlagList.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-gray-400 print:py-4 print:text-black print:border print:border-black">
+                    <td colSpan={7} className="px-6 py-8 text-center text-gray-400 print:py-4 print:!text-black print:border print:border-black">
                       Tidak ada siswa dalam kategori Red-Flag 🎉
                     </td>
                   </tr>
                 ) : (
                   redFlagList.map((item, idx) => (
                     <tr key={item.siswa.id} className="hover:bg-rose-50/20 transition-colors print:border-b print:border-black">
-                      <td className="px-5 py-3 font-medium text-gray-900 dark:text-white print:text-black print:border print:border-black">{idx + 1}</td>
-                      <td className="px-5 py-3 print:text-black print:border print:border-black">{item.siswa.nisn}</td>
-                      <td className="px-5 py-3 font-bold text-gray-900 dark:text-white print:text-black print:border print:border-black">{item.siswa.nama}</td>
-                      <td className="px-5 py-3 print:text-black print:border print:border-black">{item.siswa.kelas?.nama || "-"}</td>
-                      <td className="px-5 py-3 text-center font-bold text-rose-600 print:text-black print:border print:border-black">{item.alpa} Hari</td>
-                      <td className="px-5 py-3 text-center font-bold text-amber-600 print:text-black print:border print:border-black">{item.sakitIzin} Hari</td>
+                      <td className="px-5 py-3 font-medium text-gray-900 dark:text-white print:!text-black print:border print:border-black">{idx + 1}</td>
+                      <td className="px-5 py-3 print:!text-black print:border print:border-black">{item.siswa.nisn}</td>
+                      <td className="px-5 py-3 font-bold text-gray-900 dark:text-white print:!text-black print:border print:border-black">{item.siswa.nama}</td>
+                      <td className="px-5 py-3 print:!text-black print:border print:border-black">{item.siswa.kelas?.nama || "-"}</td>
+                      <td className="px-5 py-3 text-center font-bold text-rose-600 print:!text-black print:border print:border-black">{item.alpa} Hari</td>
+                      <td className="px-5 py-3 text-center font-bold text-amber-600 print:!text-black print:border print:border-black">{item.sakitIzin} Hari</td>
                       <td className="px-5 py-3 text-center print:hidden">
                         <button
                           onClick={() => handleOpenCreate(item.siswa.id)}

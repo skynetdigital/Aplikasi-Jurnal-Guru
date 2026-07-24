@@ -228,8 +228,8 @@ export function RekapAbsensiClient({
       {/* Tabel Data Rekap */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6 space-y-4 print:shadow-none print:border-none print:p-0 print:bg-transparent print:rounded-none">
         <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full text-left text-sm text-gray-600 print:text-black print:text-xs print:border-collapse print:border print:border-black">
-            <thead className="bg-gray-50 text-gray-700 text-xs uppercase font-semibold print:bg-transparent print:text-black">
+          <table className="w-full text-left text-sm text-gray-600 print:!text-black print:text-xs print:border-collapse print:border print:border-black">
+            <thead className="bg-gray-50 text-gray-700 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
               <tr>
                 <th className="px-4 py-3 print:border print:border-black">No</th>
                 <th className="px-4 py-3 print:border print:border-black">Tanggal</th>
@@ -244,21 +244,21 @@ export function RekapAbsensiClient({
             <tbody className="divide-y divide-gray-100 print:divide-none">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:text-black">
+                  <td colSpan={8} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:!text-black">
                     Tidak ada data rekap absensi untuk filter ini
                   </td>
                 </tr>
               ) : (
                 filteredData.map((d, idx) => (
                   <tr key={d.id} className="hover:bg-gray-50/50 print:border-black print:bg-transparent">
-                    <td className="px-4 py-3 font-medium text-gray-900 print:border print:border-black print:text-black">{idx + 1}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">{new Date(d.absensi.tanggal).toLocaleDateString("id-ID")}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">{d.siswa.nisn}</td>
-                    <td className="px-4 py-3 font-medium text-gray-900 print:border print:border-black print:text-black">{d.siswa.nama}</td>
-                    <td className="px-4 py-3 print:border print:border-black print:text-black">{d.siswa.kelas?.nama || "-"}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900 print:border print:border-black print:!text-black">{idx + 1}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">{new Date(d.absensi.tanggal).toLocaleDateString("id-ID")}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">{d.siswa.nisn}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900 print:border print:border-black print:!text-black">{d.siswa.nama}</td>
+                    <td className="px-4 py-3 print:border print:border-black print:!text-black">{d.siswa.kelas?.nama || "-"}</td>
                     <td className="px-4 py-3 text-center font-bold print:border print:border-black">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs print:bg-transparent print:p-0 print:text-black ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs print:bg-transparent print:p-0 print:!text-black ${
                           d.status === "HADIR"
                             ? "bg-emerald-100 text-emerald-700"
                             : d.status === "SAKIT"
@@ -271,7 +271,7 @@ export function RekapAbsensiClient({
                         {d.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-gray-500 print:border print:border-black print:text-black">{d.keterangan || "-"}</td>
+                    <td className="px-4 py-3 text-xs text-gray-500 print:border print:border-black print:!text-black">{d.keterangan || "-"}</td>
                     <td className="px-4 py-3 text-center print:hidden">
                       <button
                         onClick={() => handleOpenEdit(d)}

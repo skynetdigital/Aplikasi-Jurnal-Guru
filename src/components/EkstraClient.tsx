@@ -709,8 +709,8 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-gray-200 print:overflow-visible print:border-none print:rounded-none">
-                <table className="w-full text-sm text-left text-gray-600 print:text-black print:border-collapse print:border print:border-black">
-                  <thead className="bg-gray-50 text-gray-700 font-semibold uppercase text-xs print:bg-transparent print:text-black">
+                <table className="w-full text-sm text-left text-gray-600 print:!text-black print:border-collapse print:border print:border-black">
+                  <thead className="bg-gray-50 text-gray-700 font-semibold uppercase text-xs print:bg-transparent print:!text-black">
                     <tr>
                       <th className="px-4 py-3 w-12 text-center print:border print:border-black">No</th>
                       <th className="px-4 py-3 print:border print:border-black">NISN</th>
