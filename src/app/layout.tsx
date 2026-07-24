@@ -21,7 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   
   try {
     const pengaturan = await prisma.pengaturanSekolah.findFirst();
-    if (pengaturan?.logoUrl) logoUrl = pengaturan.logoUrl;
+    if (pengaturan?.logoUrl) {
+      logoUrl = pengaturan.logoUrl.replace(/^http:\/\//i, 'https://');
+    }
     if (pengaturan?.nama) namaSekolah = pengaturan.nama;
   } catch (error) {
     console.error("Gagal mengambil pengaturan untuk metadata:", error);

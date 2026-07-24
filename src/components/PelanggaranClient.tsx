@@ -19,6 +19,8 @@ import {
   Filter
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { KopSurat } from "@/components/KopSurat";
+import { getExcelSchoolHeader } from "@/lib/excel-utils";
 import { createPelanggaran, updatePelanggaran, deletePelanggaran } from "@/app/actions/pelanggaran";
 import { toast } from "sonner";
 
@@ -152,15 +154,7 @@ export function PelanggaranClient({
 
   // Export Excel dengan Header Info Sekolah Kop Surat
   const handleExportExcel = () => {
-    const schoolHeader = [
-      [(pengaturan?.nama || "SMA NEGERI 1 INDONESIA").toUpperCase()],
-      [pengaturan?.alamat || "Jl. Pendidikan No. 123"],
-      [`Telp: ${pengaturan?.noTelp || "-"} | Email: ${pengaturan?.email || "-"} | Web: ${pengaturan?.website || "-"}`],
-      [""],
-      ["LAPORAN REKAPITULASI CATATAN PELANGGARAN SISWA"],
-      [`Tanggal Export: ${new Date().toLocaleDateString("id-ID")}`],
-      [""],
-    ];
+    const schoolHeader = getExcelSchoolHeader(pengaturan, "LAPORAN REKAPITULASI CATATAN PELANGGARAN SISWA");
 
     const tableHeaders = [["No", "Tanggal", "NISN", "Nama Siswa", "Kelas", "Kategori Pelanggaran", "Deskripsi Pelanggaran", "Poin", "Guru Pelapor", "Tindak Lanjut BK/Kesiswaan", "Status"]];
 
@@ -196,23 +190,9 @@ export function PelanggaranClient({
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Printable Header Info Sekolah Kop Surat */}
-      <div className="hidden print:flex items-center gap-4 border-b-2 border-black pb-4 mb-6">
-        <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center">
-          {pengaturan?.logoUrl && (
-            <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
-          )}
-        </div>
-        <div className="flex-1 text-center">
-          <h1 className="text-2xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
-          <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
-          <p className="text-xs">
-            Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
-          </p>
-        </div>
-        <div className="w-20 h-20 flex-shrink-0"></div>
-      </div>
+      <KopSurat pengaturan={pengaturan} />
       <div className="mt-4 text-center hidden print:block">
-        <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI PELANGGARAN & KEDISIPLINAN SISWA</h2>
+        <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI CATATAN PELANGGARAN SISWA</h2>
       </div>
 
       {/* Header Page */}

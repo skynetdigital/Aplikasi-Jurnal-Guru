@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { KopSurat } from "@/components/KopSurat";
+import { getExcelSchoolHeader } from "@/lib/excel-utils";
 import { 
   HeartHandshake, 
   Plus, 
@@ -143,19 +145,11 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
     return matchQ && matchJenis;
   });
 
-  // Export Excel Rekap Bimbingan Konseling dengan Header Info Sekolah
+  // Export Excel dengan Kop
   const handleExportExcel = () => {
-    const schoolHeader = [
-      [(pengaturan?.nama || "SMA NEGERI 1 INDONESIA").toUpperCase()],
-      [pengaturan?.alamat || "Jl. Pendidikan No. 123"],
-      [`Telp: ${pengaturan?.noTelp || "-"} | Email: ${pengaturan?.email || "-"} | Web: ${pengaturan?.website || "-"}`],
-      [""],
-      ["LAPORAN REKAPITULASI BIMBINGAN KONSELING SISWA"],
-      [`Tanggal Export: ${new Date().toLocaleDateString("id-ID")}`],
-      [""],
-    ];
+    const schoolHeader = getExcelSchoolHeader(pengaturan, "LAPORAN REKAPITULASI BIMBINGAN KONSELING (BK)");
 
-    const tableHeaders = [["No", "Tanggal", "NISN", "Nama Siswa", "Kelas", "Jenis Konseling", "Uraian Permasalahan", "Solusi / Tindak Lanjut", "Status", "Surat SP Ortu", "No Surat SP"]];
+    const tableHeaders = [["No", "Tanggal", "NISN", "Nama Siswa", "Kelas", "Kategori", "Permasalahan", "Tindak Lanjut", "Status", "Surat SP Ortu", "No Surat SP"]];
 
     const rows = filteredKonseling.map((k, i) => [
       i + 1,
@@ -190,24 +184,10 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Header Cetak Kop Surat Laporan Rekap BK (Tampak hanya saat Print PDF Laporan) */}
-      <div className="hidden print:flex items-center gap-4 border-b-2 border-black pb-4 mb-6">
-        <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center">
-          {pengaturan?.logoUrl && (
-            <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
-          )}
-        </div>
-        <div className="flex-1 text-center">
-          <h1 className="text-2xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
-          <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
-          <p className="text-xs">
-            Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
-          </p>
-        </div>
-        <div className="w-20 h-20 flex-shrink-0"></div>
-      </div>
+      {/* Header Cetak Kop Surat Laporan Rekap BK */}
+      <KopSurat pengaturan={pengaturan} />
       <div className="mt-4 text-center hidden print:block">
-        <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI BIMBINGAN KONSELING SISWA</h2>
+        <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI BIMBINGAN KONSELING (BK)</h2>
       </div>
 
       {/* Main Header & Actions */}

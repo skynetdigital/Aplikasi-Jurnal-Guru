@@ -23,6 +23,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { KopSurat } from "@/components/KopSurat";
 import { createJadwal, updateJadwal, deleteJadwal } from "@/app/actions/jadwal";
 import { createGuruPiket, updateGuruPiket, deleteGuruPiket, importGuruPiketFromExcel } from "@/app/actions/piket";
 import { createDispensasiKesiswaan, updateDispensasiKesiswaan, deleteDispensasiKesiswaan } from "@/app/actions/kesiswaan";
@@ -428,21 +429,7 @@ export function JadwalClient({
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl space-y-6 print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none">
             {/* Kop Surat Sekolah */}
-            <div className="flex items-center gap-4 border-b-2 border-black pb-4 mb-4">
-              <div className="w-20 h-20 flex-shrink-0 hidden sm:flex print:flex items-center justify-center">
-                {pengaturan?.logoUrl && (
-                  <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
-                )}
-              </div>
-              <div className="flex-1 text-center">
-                <h1 className="text-xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
-                <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
-                <p className="text-xs">
-                  Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
-                </p>
-              </div>
-              <div className="w-20 h-20 flex-shrink-0 hidden sm:block print:block"></div>
-            </div>
+            <KopSurat pengaturan={pengaturan} showOnScreen={true} />
 
             <div className="text-center space-y-1">
               <h2 className="text-base font-bold underline uppercase">SURAT DISPENSASI KESISWAAN</h2>

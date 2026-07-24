@@ -24,6 +24,8 @@ import {
   Upload
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { KopSurat } from "@/components/KopSurat";
+import { getExcelSchoolHeader } from "@/lib/excel-utils";
 import { createDispensasiKesiswaan, updateDispensasiKesiswaan, deleteDispensasiKesiswaan } from "@/app/actions/kesiswaan";
 import { createGuruPiket, updateGuruPiket, deleteGuruPiket, importGuruPiketFromExcel } from "@/app/actions/piket";
 import { toast } from "sonner";
@@ -352,17 +354,9 @@ export function KesiswaanClient({
     if (res.error) toast.error(res.error);
   };
 
-  // Export Excel Rekapitulasi Kesiswaan dengan Header Info Sekolah
+  // Export Excel Rekapitulasi Kesiswaan
   const handleExportExcel = () => {
-    const schoolHeader = [
-      [(pengaturan?.nama || "SMA NEGERI 1 INDONESIA").toUpperCase()],
-      [pengaturan?.alamat || "Jl. Pendidikan No. 123"],
-      [`Telp: ${pengaturan?.noTelp || "-"} | Email: ${pengaturan?.email || "-"} | Web: ${pengaturan?.website || "-"}`],
-      [""],
-      ["LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN"],
-      [`Tanggal Export: ${new Date().toLocaleDateString("id-ID")}`],
-      [""],
-    ];
+    const schoolHeader = getExcelSchoolHeader(pengaturan, "LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN");
 
     const tableHeaders = [["No", "Nama Kelas", "Wali Kelas", "Total Siswa", "Jumlah Hadir", "Jumlah Sakit/Izin", "Jumlah Alpa", "% Tingkat Kehadiran"]];
 
@@ -413,21 +407,7 @@ export function KesiswaanClient({
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl space-y-6 print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none">
             {/* Kop Surat Sekolah */}
-            <div className="flex items-center gap-4 border-b-2 border-black pb-4 mb-4">
-              <div className="w-20 h-20 flex-shrink-0 hidden sm:flex print:flex items-center justify-center">
-                {pengaturan?.logoUrl && (
-                  <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
-                )}
-              </div>
-              <div className="flex-1 text-center">
-                <h1 className="text-xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
-                <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
-                <p className="text-xs">
-                  Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
-                </p>
-              </div>
-              <div className="w-20 h-20 flex-shrink-0 hidden sm:block print:block"></div>
-            </div>
+            <KopSurat pengaturan={pengaturan} showOnScreen={true} />
 
             <div className="text-center space-y-1">
               <h2 className="text-base font-bold underline uppercase">SURAT DISPENSASI KESISWAAN</h2>
@@ -528,21 +508,7 @@ export function KesiswaanClient({
       )}
 
       {/* Printable Kop Surat for Executive Report */}
-      <div className="hidden print:flex items-center gap-4 border-b-2 border-black pb-4 mb-6">
-        <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center">
-          {pengaturan?.logoUrl && (
-            <img src={pengaturan.logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
-          )}
-        </div>
-        <div className="flex-1 text-center">
-          <h1 className="text-2xl font-bold uppercase">{pengaturan?.nama || "SMA NEGERI 1 INDONESIA"}</h1>
-          <p className="text-xs">{pengaturan?.alamat || "Jl. Pendidikan No. 123"}</p>
-          <p className="text-xs">
-            Telp: {pengaturan?.noTelp || "-"} | Email: {pengaturan?.email || "-"} | Web: {pengaturan?.website || "-"}
-          </p>
-        </div>
-        <div className="w-20 h-20 flex-shrink-0"></div>
-      </div>
+      <KopSurat pengaturan={pengaturan} />
       <div className="mt-4 text-center hidden print:block">
         <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN</h2>
       </div>

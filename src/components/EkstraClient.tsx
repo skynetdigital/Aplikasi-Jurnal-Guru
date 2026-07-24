@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { KopSurat } from "@/components/KopSurat";
+import { getExcelSchoolHeader } from "@/lib/excel-utils";
 import { useSession } from "next-auth/react";
 import { 
   Trophy, Plus, Users, User, Trash2, Loader2, Pencil, X, Save, FileSpreadsheet, Download, Upload, Printer
@@ -340,6 +342,7 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
   };
 
   const handleExportRekapExcel = () => {
+    const schoolHeader = getExcelSchoolHeader(pengaturan, "LAPORAN REKAPITULASI NILAI EKSTRAKURIKULER");
     const kelasName = kelasList.find(k => k.id === filterKelas)?.nama || "Kelas";
     const wsData = rekapData.map((item, index) => {
       const row: any = {
@@ -347,7 +350,6 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
         NISN: item.siswa.nisn,
         "Nama Siswa": item.siswa.nama,
       };
-      // Gabungkan ekstrakurikuler
       const rekapArr = item.rekap || [];
       if (rekapArr.length === 0) {
         row["Ekstrakurikuler"] = "-";
@@ -357,7 +359,7 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
       return row;
     });
 
-    const ws = XLSX.utils.json_to_sheet(wsData);
+    const ws = XLSX.utils.json_to_sheet([...schoolHeader, {}, ...wsData]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Rekap");
     XLSX.writeFile(wb, `Rekap_Ekstra_${kelasName}.xlsx`);
@@ -681,13 +683,7 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
                 </div>
               </div>
 
-              {/* PRINT KOP SURAT */}
-              <div className="hidden print:flex flex-col items-center border-b-2 border-black pb-4 mb-6 relative">
-                {pengaturan?.logoUrl && <img src={pengaturan.logoUrl} alt="Logo" className="h-20 absolute left-0" />}
-                <h2 className="text-xl font-bold uppercase">{pengaturan?.nama || "SIMAS"}</h2>
-                <p className="text-sm">{pengaturan?.alamat}</p>
-                <p className="text-sm">Email: {pengaturan?.email || "-"} | Telp: {pengaturan?.telepon || "-"}</p>
-              </div>
+              <KopSurat pengaturan={pengaturan} />
 
               <div className="hidden print:block text-center font-bold text-lg mb-4 uppercase">
                 REKAPITULASI NILai EKSTRAKURIKULER<br/>
