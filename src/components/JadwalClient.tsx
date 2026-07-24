@@ -462,23 +462,23 @@ export function JadwalClient({
               </div>
 
               <p className="font-bold pt-2">Daftar Siswa Penerima Dispensasi:</p>
-              <div className="border rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-100 text-gray-800 font-bold uppercase">
+              <div className="border rounded-xl overflow-hidden print:overflow-visible print:border-none print:rounded-none">
+                <table className="w-full text-left text-xs print:border-collapse print:border print:border-black">
+                  <thead className="bg-gray-100 text-gray-800 font-bold uppercase print:bg-transparent print:text-black">
                     <tr>
-                      <th className="p-2 border-b">No</th>
-                      <th className="p-2 border-b">NISN</th>
-                      <th className="p-2 border-b">Nama Siswa</th>
-                      <th className="p-2 border-b">Kelas</th>
+                      <th className="p-2 border-b print:border print:border-black">No</th>
+                      <th className="p-2 border-b print:border print:border-black">NISN</th>
+                      <th className="p-2 border-b print:border print:border-black">Nama Siswa</th>
+                      <th className="p-2 border-b print:border print:border-black">Kelas</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody className="divide-y divide-gray-200 print:text-black">
                     {printSuratItem.siswaList.map((s: any, idx: number) => (
                       <tr key={s.id}>
-                        <td className="p-2 font-semibold">{idx + 1}</td>
-                        <td className="p-2">{s.nisn}</td>
-                        <td className="p-2 font-bold">{s.nama}</td>
-                        <td className="p-2">{s.kelas?.nama || "-"}</td>
+                        <td className="p-2 font-semibold print:border print:border-black">{idx + 1}</td>
+                        <td className="p-2 print:border print:border-black">{s.nisn}</td>
+                        <td className="p-2 font-bold print:border print:border-black">{s.nama}</td>
+                        <td className="p-2 print:border print:border-black">{s.kelas?.nama || "-"}</td>
                       </tr>
                     ))}
                   </tbody>

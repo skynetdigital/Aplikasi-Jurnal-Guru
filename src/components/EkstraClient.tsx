@@ -640,7 +640,7 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
       )}
 
       {activeTab === "rekap" && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 print:border-none print:shadow-none p-6 print:p-0">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 print:border-none print:shadow-none print:bg-transparent print:p-0 print:rounded-none">
           <div className="mb-4 print:hidden">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">Rekapitulasi Nilai Ekstrakurikuler</h2>
             <p className="text-sm text-gray-500">Lihat rekapitulasi nilai seluruh siswa di satu kelas.</p>
@@ -693,9 +693,9 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
                 KELAS {kelasList.find(k => k.id === filterKelas)?.nama}
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-gray-200 print:border-none print:rounded-none">
-                <table className="w-full text-sm text-left text-gray-600 print:text-black">
-                  <thead className="bg-gray-50 text-gray-700 font-semibold uppercase text-xs print:bg-transparent print:border-b-2 print:border-black print:text-[11px]">
+              <div className="overflow-x-auto rounded-xl border border-gray-200 print:overflow-visible print:border-none print:rounded-none">
+                <table className="w-full text-sm text-left text-gray-600 print:text-black print:border-collapse print:border print:border-black">
+                  <thead className="bg-gray-50 text-gray-700 font-semibold uppercase text-xs print:bg-transparent print:text-black">
                     <tr>
                       <th className="px-4 py-3 w-12 text-center print:border print:border-black">No</th>
                       <th className="px-4 py-3 print:border print:border-black">NISN</th>
