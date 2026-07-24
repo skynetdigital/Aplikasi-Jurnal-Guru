@@ -139,10 +139,10 @@ export function Sidebar() {
                 href={item.href}
                 onClick={() => setIsMobileOpen(false)}
                 className={`
-                  flex items-center px-4 py-3.5 rounded-xl text-sm font-medium transition-all duration-200 group
+                  flex items-center px-4 py-3.5 rounded-xl text-sm font-medium transition-all duration-200 active:scale-[0.98] group
                   ${isActive 
                     ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 shadow-xs border border-blue-100 dark:border-blue-900/50" 
-                    : "text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white"
+                    : "text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white border border-transparent"
                   }
                 `}
               >
