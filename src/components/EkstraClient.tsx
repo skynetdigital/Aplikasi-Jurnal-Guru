@@ -344,22 +344,25 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
   const handleExportRekapExcel = () => {
     const schoolHeader = getExcelSchoolHeader(pengaturan, "LAPORAN REKAPITULASI NILAI EKSTRAKURIKULER");
     const kelasName = kelasList.find(k => k.id === filterKelas)?.nama || "Kelas";
-    const wsData = rekapData.map((item, index) => {
-      const row: any = {
-        No: index + 1,
-        NISN: item.siswa.nisn,
-        "Nama Siswa": item.siswa.nama,
-      };
+    
+    const tableHeaders = [["No", "NISN", "Nama Siswa", "Ekstrakurikuler (Nilai)"]];
+
+    const rows = rekapData.map((item, index) => {
       const rekapArr = item.rekap || [];
-      if (rekapArr.length === 0) {
-        row["Ekstrakurikuler"] = "-";
-      } else {
-        row["Ekstrakurikuler"] = rekapArr.map((r: any) => `${r.namaEkstra} (${r.nilai || "-"})`).join(", ");
-      }
-      return row;
+      const ekstraStr = rekapArr.length === 0 
+        ? "-" 
+        : rekapArr.map((r: any) => `${r.namaEkstra} (${r.nilai || "-"})`).join(", ");
+        
+      return [
+        index + 1,
+        item.siswa.nisn,
+        item.siswa.nama,
+        ekstraStr
+      ];
     });
 
-    const ws = XLSX.utils.json_to_sheet([...schoolHeader, {}, ...wsData]);
+    const worksheetData = [...schoolHeader, ...tableHeaders, ...rows];
+    const ws = XLSX.utils.aoa_to_sheet(worksheetData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Rekap");
     XLSX.writeFile(wb, `Rekap_Ekstra_${kelasName}.xlsx`);
