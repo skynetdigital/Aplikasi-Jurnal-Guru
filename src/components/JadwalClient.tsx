@@ -528,6 +528,8 @@ export function JadwalClient({
           </div>
         </div>
       )}
+      {/* Main Page Content (Hidden when printing Surat Dispensasi to prevent double print) */}
+      <div className={`space-y-6 ${printSuratItem ? "print:hidden" : ""}`}>
 
       {/* Main Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print:hidden">
@@ -1199,8 +1201,9 @@ export function JadwalClient({
           </div>
         </div>
       )}
+      </div>
 
-      {/* Modal Form Terbit Surat Dispensasi Guru Piket */}
+      {/* Modal Form Tambah / Edit Surat Dispensasi Guru Piket */}
       {isModalDispensasiOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">

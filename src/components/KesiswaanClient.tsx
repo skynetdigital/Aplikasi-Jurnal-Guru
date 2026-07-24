@@ -507,11 +507,17 @@ export function KesiswaanClient({
         </div>
       )}
 
-      {/* Printable Kop Surat for Executive Report */}
-      <KopSurat pengaturan={pengaturan} />
-      <div className="mt-4 text-center hidden print:block">
-        <h2 className="text-base font-bold underline uppercase">LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN</h2>
-      </div>
+      {/* Main Page Content (Hidden when printing Surat Dispensasi to prevent double print) */}
+      <div className={`space-y-6 ${printSuratItem ? "print:hidden" : ""}`}>
+        {/* Printable Kop Surat for Executive Report */}
+        <KopSurat pengaturan={pengaturan} />
+        <div className="mt-4 text-center hidden print:block">
+          <h2 className="text-base font-bold underline uppercase">
+            {activeTab === "kedisiplinan" 
+              ? "LAPORAN REKAPITULASI KEDISIPLINAN & KESISWAAN" 
+              : "BUKU REGISTER SURAT DISPENSASI KESISWAAN"}
+          </h2>
+        </div>
 
       {/* Main Header */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 print:hidden">
@@ -762,6 +768,7 @@ export function KesiswaanClient({
           </div>
         </div>
       )}
+      </div>
 
       {/* Modal Form Terbit / Edit Surat Dispensasi Kesiswaan */}
       {isModalOpen && (
