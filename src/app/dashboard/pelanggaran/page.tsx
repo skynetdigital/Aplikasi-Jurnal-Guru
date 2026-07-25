@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -7,6 +8,7 @@ import { PelanggaranClient } from "@/components/PelanggaranClient";
 export const revalidate = 0;
 
 export default async function PelanggaranPage() {
+  await requireRole("pelanggaran", "read");
   const session = await getServerSession(authOptions);
   const userRole = session?.user?.role || "GURU";
   const userId = session?.user?.id;

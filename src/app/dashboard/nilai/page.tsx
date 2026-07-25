@@ -1,7 +1,9 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { NilaiClient } from "@/components/NilaiClient";
 
 export default async function NilaiPage() {
+  await requireRole("nilai", "read");
   const [kelases, mapels, siswas, nilais] = await Promise.all([
     prisma.kelas.findMany({ orderBy: { nama: "asc" } }),
     prisma.mapel.findMany({ orderBy: { nama: "asc" } }),

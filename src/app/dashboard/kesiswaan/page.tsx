@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
 import { KesiswaanClient } from "@/components/KesiswaanClient";
@@ -5,6 +6,7 @@ import { KesiswaanClient } from "@/components/KesiswaanClient";
 export const revalidate = 0;
 
 export default async function KesiswaanPage() {
+  await requireRole("kbm", "read");
   const [totalSiswa, kelases, jurusans, siswas, dispensasisRaw, pengaturan, absensiSiswaAll, konselingAll, gurus, guruPiketsRaw] = await Promise.all([
     prisma.siswa.count(),
     prisma.kelas.findMany({

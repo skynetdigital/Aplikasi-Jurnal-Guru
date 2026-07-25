@@ -1,8 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { PengaturanClient } from "@/components/PengaturanClient";
 import { getHakAksesMatrix } from "@/app/actions/hakAkses";
+import { requireAuth } from "@/lib/auth-guard";
 
 export default async function PengaturanPage() {
+  const session = await requireAuth();
+  if (session.user.role !== "ADMIN") {
+    throw new Error("Akses ditolak! Halaman ini khusus untuk Administrator.");
+  }
+
   const [pengaturan, kelases, jurusans, mapels, tahunAjarans, jamPelajarans, hakAksesRes] = await Promise.all([
     prisma.pengaturanSekolah.findFirst(),
     prisma.kelas.findMany({ include: { jurusan: true }, orderBy: { nama: "asc" } }),

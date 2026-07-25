@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -10,6 +11,7 @@ export default async function GuruPage({
 }: {
   searchParams: Promise<{ q?: string; mapel?: string }>;
 }) {
+  await requireRole("kbm", "read");
   const resolvedSearchParams = await searchParams;
   const query = resolvedSearchParams.q || "";
   const mapelQuery = resolvedSearchParams.mapel || "";

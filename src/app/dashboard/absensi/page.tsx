@@ -1,7 +1,9 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { AbsensiClient } from "@/components/AbsensiClient";
 
 export default async function AbsensiPage() {
+  await requireRole("absensi", "read");
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
   const endOfDay = new Date();

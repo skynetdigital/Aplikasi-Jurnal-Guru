@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { Plus, ShieldAlert } from "lucide-react";
 import Link from "next/link";
@@ -12,6 +13,7 @@ export default async function SiswaPage({
 }: {
   searchParams: Promise<{ q?: string; kelas?: string; jurusan?: string }>;
 }) {
+  await requireRole("kbm", "read");
   const session = await getServerSession(authOptions);
   const userRole = session?.user?.role || "GURU_MAPEL";
   const userId = session?.user?.id;

@@ -25,37 +25,29 @@ import { signOut, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
 
-const getMenuItems = (role: string) => {
+const getMenuItems = (role: string, perms: Record<string, Record<string, boolean>>) => {
   const items = [
     { name: "Beranda", icon: LayoutDashboard, href: "/dashboard" },
   ];
 
-  if (role === "ADMIN" || role === "KEPALA_SEKOLAH" || role === "WAKIL_KEPALA_SEKOLAH" || role === "WALI_KELAS" || role === "GURU_BK") {
+  if (perms?.kbm?.read) {
     items.push({ name: "Data Siswa", icon: Users, href: "/dashboard/siswa" });
-  }
-
-  if (role === "ADMIN" || role === "KEPALA_SEKOLAH" || role === "WAKIL_KEPALA_SEKOLAH") {
     items.push({ name: "Data Guru", icon: GraduationCap, href: "/dashboard/guru" });
+    items.push({ name: "Jadwal", icon: Calendar, href: "/dashboard/jadwal" });
   }
 
-  // Menu Utama Kegiatan Guru tepat di bawah Data Guru
-  items.push(
-    { name: "Jadwal", icon: Calendar, href: "/dashboard/jadwal" },
-    { name: "Absensi", icon: Clock, href: "/dashboard/absensi" },
-    { name: "Jurnal Guru", icon: BookOpen, href: "/dashboard/jurnal" },
-    { name: "Input Nilai", icon: FileEdit, href: "/dashboard/nilai" }
-  );
+  if (perms?.absensi?.read) items.push({ name: "Absensi", icon: Clock, href: "/dashboard/absensi" });
+  if (perms?.jurnal?.read) items.push({ name: "Jurnal Guru", icon: BookOpen, href: "/dashboard/jurnal" });
+  if (perms?.nilai?.read) items.push({ name: "Input Nilai", icon: FileEdit, href: "/dashboard/nilai" });
 
-  if (role === "ADMIN" || role === "KEPALA_SEKOLAH" || role === "WAKIL_KEPALA_SEKOLAH") {
+  if (perms?.kbm?.read) { // Kesiswaan is basically KBM read
     items.push({ name: "Kesiswaan", icon: Award, href: "/dashboard/kesiswaan" });
   }
 
-  if (role === "ADMIN" || role === "KEPALA_SEKOLAH" || role === "WAKIL_KEPALA_SEKOLAH" || role === "GURU_BK" || role === "WALI_KELAS") {
-    items.push({ name: "Bimbingan Konseling", icon: HeartHandshake, href: "/dashboard/bk" });
-  }
+  if (perms?.bk?.read) items.push({ name: "Bimbingan Konseling", icon: HeartHandshake, href: "/dashboard/bk" });
+  if (perms?.pelanggaran?.read) items.push({ name: "Pelanggaran Siswa", icon: AlertOctagon, href: "/dashboard/pelanggaran" });
+  if (perms?.ekstra?.read) items.push({ name: "Ekstrakurikuler", icon: Trophy, href: "/dashboard/ekstra" });
 
-  items.push({ name: "Pelanggaran Siswa", icon: AlertOctagon, href: "/dashboard/pelanggaran" });
-  items.push({ name: "Ekstrakurikuler", icon: Trophy, href: "/dashboard/ekstra" });
   items.push({ name: "Pusat Notifikasi", icon: Bell, href: "/dashboard/notifikasi" });
   items.push({ name: "Profil Saya", icon: UserCheck, href: "/dashboard/profil" });
 
@@ -66,7 +58,7 @@ const getMenuItems = (role: string) => {
   return items;
 };
 
-export function Sidebar() {
+export function Sidebar({ permissions = {} }: { permissions?: Record<string, Record<string, boolean>> }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -78,7 +70,7 @@ export function Sidebar() {
     }).catch(err => console.error("Failed to load logo", err));
   }, []);
 
-  const menuItems = getMenuItems(session?.user?.role || "GURU_MAPEL");
+  const menuItems = getMenuItems(session?.user?.role || "GURU_MAPEL", permissions);
 
   return (
     <>

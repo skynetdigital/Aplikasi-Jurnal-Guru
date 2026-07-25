@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
 import { JadwalClient } from "@/components/JadwalClient";
@@ -5,6 +6,7 @@ import { JadwalClient } from "@/components/JadwalClient";
 export const revalidate = 0;
 
 export default async function JadwalPage() {
+  await requireRole("kbm", "read");
   const [
     jadwals,
     kelases,

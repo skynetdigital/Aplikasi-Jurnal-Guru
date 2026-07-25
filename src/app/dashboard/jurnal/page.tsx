@@ -1,7 +1,9 @@
+import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { JurnalClient } from "@/components/JurnalClient";
 
 export default async function JurnalPage() {
+  await requireRole("jurnal", "read");
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
