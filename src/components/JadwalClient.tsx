@@ -467,7 +467,7 @@ export function JadwalClient({
               </div>
 
               <p className="font-bold pt-2">Daftar Siswa Penerima Dispensasi:</p>
-              <div className="border rounded-xl overflow-hidden print:overflow-visible print:border-none print:rounded-none">
+              <div className="border rounded-xl overflow-x-auto print:overflow-visible print:border-none print:rounded-none">
                 <table className="w-full text-left text-xs print:border-collapse print:border print:border-black">
                   <thead className="bg-gray-100 text-gray-800 font-bold uppercase print:bg-transparent print:!text-black">
                     <tr>
