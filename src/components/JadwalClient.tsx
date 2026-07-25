@@ -40,6 +40,9 @@ interface JadwalClientProps {
   siswas?: any[];
   dispensasiList?: any[];
   pengaturan?: any;
+  canManageJadwal?: boolean;
+  canManagePiket?: boolean;
+  canManageDispensasi?: boolean;
 }
 
 export function JadwalClient({
@@ -52,6 +55,9 @@ export function JadwalClient({
   siswas = [],
   dispensasiList = [],
   pengaturan,
+  canManageJadwal = false,
+  canManagePiket = false,
+  canManageDispensasi = false,
 }: JadwalClientProps) {
   const { data: session } = useSession();
   const [mainTab, setMainTab] = useState<"kbm" | "piket">("kbm");
@@ -139,14 +145,7 @@ export function JadwalClient({
   // Check apakah user saat ini adalah Guru Piket
   const userGuru = gurus.find((g) => g.userId === session?.user?.id || g.nip === session?.user?.username);
   const isCurrentUserGuruPiket = userGuru ? guruPiketList.some((p) => p.guruId === userGuru.id) : false;
-  
-  // Akses Penuh KBM & Piket khusus: ADMIN, KEPALA_SEKOLAH, dan WAKA_KURIKULUM
-  const isWakaKurikulum = session?.user?.role === "WAKA_KURIKULUM" || 
-    (session?.user?.role === "WAKIL_KEPALA_SEKOLAH" && 
-     (session?.user?.name?.toLowerCase().includes("kurikulum") || session?.user?.username?.toLowerCase().includes("kurikulum")));
 
-  const canManageJadwal = session?.user?.role === "ADMIN" || session?.user?.role === "KEPALA_SEKOLAH" || isWakaKurikulum;
-  const canManageGuruPiket = canManageJadwal;
 
   // Handlers KBM
   const handleCreate = async (e: React.FormEvent) => {
@@ -752,15 +751,17 @@ export function JadwalClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-              <button
-                onClick={handleOpenCreateDispensasi}
-                className="px-4 py-2.5 bg-sky-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-2"
-              >
-                <Award size={16} />
-                Terbitkan Surat Dispensasi Baru
-              </button>
+              {(isCurrentUserGuruPiket || canManageDispensasi) && (
+                <button
+                  onClick={handleOpenCreateDispensasi}
+                  className="px-4 py-2.5 bg-sky-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-2"
+                >
+                  <Award size={16} />
+                  Terbitkan Surat Dispensasi Baru
+                </button>
+              )}
 
-              {(session?.user?.role === "ADMIN" || session?.user?.role === "WAKIL_KEPALA_SEKOLAH" || session?.user?.role === "KEPALA_SEKOLAH") && (
+              {canManagePiket && (
                 <>
                   <button
                     onClick={handleDownloadTemplatePiket}
@@ -848,7 +849,7 @@ export function JadwalClient({
                         <td className="px-5 py-3.5 text-xs font-semibold">{item.lokasiPiket || "-"}</td>
                         <td className="px-5 py-3.5 text-xs text-gray-400">{item.keterangan || "-"}</td>
                         <td className="px-5 py-3.5 text-center">
-                          {canManageGuruPiket ? (
+                          {canManagePiket ? (
                             <div className="flex items-center justify-center gap-1">
                               <button
                                 onClick={() => handleOpenEditPiket(item)}

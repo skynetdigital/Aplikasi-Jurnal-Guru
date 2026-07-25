@@ -14,12 +14,14 @@ interface GuruActionsProps {
       role: string;
     } | null;
   };
+  canManageGuru?: boolean;
 }
 
-export function GuruActions({ guru }: GuruActionsProps) {
+export function GuruActions({ guru, canManageGuru = false }: GuruActionsProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const canManage = canManageGuru;
 
   const [form, setForm] = useState({
     nama: guru.nama,
@@ -63,28 +65,32 @@ export function GuruActions({ guru }: GuruActionsProps) {
   return (
     <>
       <div className="flex items-center gap-2">
-        <button
-          onClick={() => setIsEditing(true)}
-          className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-          title="Edit Guru"
-          aria-label="Edit Guru"
-        >
-          <Edit size={16} />
-        </button>
+        {canManage && (
+          <button
+            onClick={() => setIsEditing(true)}
+            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+            title="Edit Guru"
+            aria-label="Edit Guru"
+          >
+            <Edit size={16} />
+          </button>
+        )}
 
-        <button
-          onClick={handleDelete}
-          disabled={isDeleting}
-          className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors disabled:opacity-50"
-          title="Hapus Guru"
-          aria-label="Hapus Guru"
-        >
-          {isDeleting ? <Loader2 size={16} className="animate-spin text-rose-600" /> : <Trash2 size={16} />}
-        </button>
+        {canManage && (
+          <button
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors disabled:opacity-50"
+            title="Hapus Guru"
+            aria-label="Hapus Guru"
+          >
+            {isDeleting ? <Loader2 size={16} className="animate-spin text-rose-600" /> : <Trash2 size={16} />}
+          </button>
+        )}
       </div>
 
       {/* Modal Edit Guru */}
-      {isEditing && (
+      {isEditing && canManage && (
         <div className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5">
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">Edit Data Guru</h3>

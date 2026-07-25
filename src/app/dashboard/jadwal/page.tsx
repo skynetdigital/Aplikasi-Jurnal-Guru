@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
 import { JadwalClient } from "@/components/JadwalClient";
@@ -6,7 +6,11 @@ import { JadwalClient } from "@/components/JadwalClient";
 export const revalidate = 0;
 
 export default async function JadwalPage() {
-  await requireRole("kbm", "read");
+  const session = await requireRole("kbm", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManageJadwal = !!perms.kbm?.manage;
+  const canManagePiket = !!perms.piket?.manage;
+  const canManageDispensasi = !!perms.piket?.dispensasi;
   const [
     jadwals,
     kelases,
@@ -70,6 +74,9 @@ export default async function JadwalPage() {
       siswas={siswas}
       dispensasiList={dispensasiList}
       pengaturan={pengaturan}
+      canManageJadwal={canManageJadwal}
+      canManagePiket={canManagePiket}
+      canManageDispensasi={canManageDispensasi}
     />
   );
 }

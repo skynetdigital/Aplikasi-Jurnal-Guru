@@ -30,9 +30,10 @@ interface BkClientProps {
   jurusans: any[];
   redFlagList: any[];
   pengaturan: any;
+  canManageBk?: boolean;
 }
 
-export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], redFlagList, pengaturan }: BkClientProps) {
+export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], redFlagList, pengaturan, canManageBk = false }: BkClientProps) {
   const [activeTab, setActiveTab] = useState<"jurnal" | "redflag">("jurnal");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterJenis, setFilterJenis] = useState("");
@@ -224,13 +225,17 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
             Cetak PDF Rekap
           </button>
 
-          <button
-            onClick={() => handleOpenCreate()}
-            className="px-4 py-2 bg-blue-700 text-white rounded-xl hover:bg-blue-800 transition-colors shadow-sm text-xs font-bold flex items-center gap-2"
-          >
-            <Plus size={16} />
-            Catat Konseling Baru
-          </button>
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {canManageBk && (
+              <button
+                onClick={() => handleOpenCreate()}
+                className="px-4 py-2 bg-blue-700 text-white rounded-xl hover:bg-blue-800 transition-colors shadow-sm text-xs font-bold flex items-center gap-2"
+              >
+                <Plus size={16} />
+                Catat Konseling Baru
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -365,7 +370,7 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                     </tr>
                   ) : (
                     filteredKonseling.map((item, index) => (
-                      <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-b print:border-black">
+                      <tr key={item.id} className="group hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-b print:border-black">
                         <td className="px-5 py-3.5 text-center font-medium print:!text-black print:border print:border-black">
                           {index + 1}
                         </td>
@@ -415,23 +420,28 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
                           </div>
                         </td>
                         <td className="px-5 py-3.5 text-center print:hidden">
-                          <div className="flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => handleOpenEdit(item)}
-                              className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
-                              title="Edit Catatan"
-                              aria-label="Edit Catatan"
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              onClick={() => handleDelete(item.id)}
-                              className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
-                              title="Hapus Catatan"
-                              aria-label="Hapus Catatan"
-                            >
-                              <Trash2 size={15} />
-                            </button>
+                          <div className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            {canManageBk && (
+                              <>
+                                <button
+                                  onClick={() => handleOpenEdit(item)}
+                                  className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                                  title="Edit Catatan"
+                                  aria-label="Edit Catatan"
+                                >
+                                  <Pencil size={15} />
+                                </button>
+                                <button
+                                  onClick={() => handleDelete(item.id)}
+                                  disabled={loading}
+                                  className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                                  title="Hapus Catatan"
+                                  aria-label="Hapus Catatan"
+                                >
+                                  <Trash2 size={15} />
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

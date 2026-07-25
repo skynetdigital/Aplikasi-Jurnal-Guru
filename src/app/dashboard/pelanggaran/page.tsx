@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -8,8 +8,9 @@ import { PelanggaranClient } from "@/components/PelanggaranClient";
 export const revalidate = 0;
 
 export default async function PelanggaranPage() {
-  await requireRole("pelanggaran", "read");
-  const session = await getServerSession(authOptions);
+  const session = await requireRole("pelanggaran", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManagePelanggaran = !!perms.pelanggaran?.manage;
   const userRole = session?.user?.role || "GURU";
   const userId = session?.user?.id;
 
@@ -46,6 +47,7 @@ export default async function PelanggaranPage() {
       pengaturan={pengaturan}
       userRole={userRole}
       currentGuruId={currentGuru?.id}
+      canManagePelanggaran={canManagePelanggaran}
     />
   );
 }

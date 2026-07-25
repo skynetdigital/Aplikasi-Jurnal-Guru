@@ -12,9 +12,10 @@ interface NilaiClientProps {
   mapels: any[];
   siswas: any[];
   nilais: any[];
+  canWriteNilai?: boolean;
 }
 
-export function NilaiClient({ kelases, mapels, siswas, nilais }: NilaiClientProps) {
+export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = false }: NilaiClientProps) {
   const [selectedKelas, setSelectedKelas] = useState(kelases[0]?.id || "");
   const [selectedMapel, setSelectedMapel] = useState(mapels[0]?.id || "");
   const [tipe, setTipe] = useState<"HARIAN" | "UTS" | "UAS" | "CUSTOM">("HARIAN");
@@ -163,14 +164,16 @@ export function NilaiClient({ kelases, mapels, siswas, nilais }: NilaiClientProp
               Matriks Skor Siswa ({filteredSiswas.length} Siswa)
             </h3>
 
-            <button
-              type="submit"
-              disabled={loading || filteredSiswas.length === 0}
-              className="px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex items-center gap-2 disabled:opacity-50"
-            >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-              Simpan Semua Nilai
-            </button>
+            {canWriteNilai && (
+              <button
+                type="submit"
+                disabled={loading || filteredSiswas.length === 0}
+                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors shadow-sm text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                Simpan Semua Nilai
+              </button>
+            )}
           </div>
 
           <div className="overflow-x-auto">

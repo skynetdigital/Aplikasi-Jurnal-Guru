@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
 import { KesiswaanClient } from "@/components/KesiswaanClient";
@@ -6,7 +6,10 @@ import { KesiswaanClient } from "@/components/KesiswaanClient";
 export const revalidate = 0;
 
 export default async function KesiswaanPage() {
-  await requireRole("kbm", "read");
+  const session = await requireRole("kbm", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManagePiket = !!perms.piket?.manage;
+  const canManageDispensasi = !!perms.piket?.dispensasi;
   const [totalSiswa, kelases, jurusans, siswas, dispensasisRaw, pengaturan, absensiSiswaAll, konselingAll, gurus, guruPiketsRaw] = await Promise.all([
     prisma.siswa.count(),
     prisma.kelas.findMany({
@@ -139,6 +142,8 @@ export default async function KesiswaanPage() {
       gurus={gurus}
       guruPiketList={guruPiketsRaw}
       pengaturan={pengaturan}
+      canManagePiket={canManagePiket}
+      canManageDispensasi={canManageDispensasi}
     />
   );
 }

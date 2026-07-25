@@ -22,12 +22,12 @@ interface EkstraClientProps {
   guruList: any[];
   currentUserGuruId?: string;
   pengaturan?: any;
+  canManageEkstra?: boolean;
 }
 
-export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList, guruList, currentUserGuruId, pengaturan }: EkstraClientProps) {
+export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList, guruList, currentUserGuruId, pengaturan, canManageEkstra = false }: EkstraClientProps) {
   const { data: session } = useSession();
-  const role = session?.user?.role || "";
-  const canManage = role === "ADMIN" || role === "KEPALA_SEKOLAH" || role === "WAKIL_KEPALA_SEKOLAH" || role === "WAKA_KESISWAAN" || role === "WAKA_KURIKULUM";
+  const canManage = canManageEkstra;
   
   const [activeTab, setActiveTab] = useState<"daftar" | "nilai" | "rekap">("daftar");
   const [ekstraList, setEkstraList] = useState(initialEkstra);

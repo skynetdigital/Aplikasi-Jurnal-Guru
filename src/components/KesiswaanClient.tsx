@@ -43,7 +43,9 @@ interface KesiswaanClientProps {
   kelases: any[];
   jurusans: any[];
   gurus: any[];
-  guruPiketList: any[];
+  guruPiketList?: any[];
+  canManagePiket?: boolean;
+  canManageDispensasi?: boolean;
   pengaturan: any;
 }
 
@@ -54,16 +56,16 @@ export function KesiswaanClient({
   siswas,
   kelases,
   jurusans,
-  gurus,
-  guruPiketList,
+  gurus = [],
+  guruPiketList = [],
+  canManagePiket = false,
+  canManageDispensasi = false,
   pengaturan,
 }: KesiswaanClientProps) {
   const { data: session } = useSession();
-  const isWakaKurikulum = session?.user?.role === "WAKA_KURIKULUM" || 
-    (session?.user?.role === "WAKIL_KEPALA_SEKOLAH" && 
-     (session?.user?.name?.toLowerCase().includes("kurikulum") || session?.user?.username?.toLowerCase().includes("kurikulum")));
+  const userGuru = gurus.find((g) => g.userId === session?.user?.id || g.nip === session?.user?.username);
+  const isCurrentUserGuruPiket = userGuru ? guruPiketList.some((p) => p.guruId === userGuru.id) : false;
 
-  const canManageGuruPiket = session?.user?.role === "ADMIN" || session?.user?.role === "KEPALA_SEKOLAH" || isWakaKurikulum;
   const [activeTab, setActiveTab] = useState<"kedisiplinan" | "dispensasi">("kedisiplinan");
   
   // Modal State Dispensasi
@@ -71,6 +73,7 @@ export function KesiswaanClient({
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [printSuratItem, setPrintSuratItem] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Modal State Guru Piket
   const [isModalPiketOpen, setIsModalPiketOpen] = useState(false);
@@ -346,11 +349,11 @@ export function KesiswaanClient({
     }
   };
 
-  const handleDeleteDispensasi = async (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Hapus surat dispensasi kesiswaan ini?")) return;
-    setLoading(true);
+    setIsDeleting(true);
     const res = await deleteDispensasiKesiswaan(id);
-    setLoading(false);
+    setIsDeleting(false);
     if (res.error) toast.error(res.error);
   };
 
@@ -553,13 +556,17 @@ export function KesiswaanClient({
             Cetak PDF Rekap
           </button>
 
-          <button
-            onClick={handleOpenCreate}
-            className="px-4 py-2 bg-blue-700 text-white rounded-xl hover:bg-blue-800 transition-colors shadow-sm text-xs font-bold flex items-center gap-2"
-          >
-            <Plus size={16} />
-            Terbitkan Dispensasi
-          </button>
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {(isCurrentUserGuruPiket || canManageDispensasi) && (
+              <button
+                onClick={handleOpenCreate}
+                className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex"
+              >
+                <Plus size={16} />
+                Terbitkan Dispensasi
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -637,8 +644,21 @@ export function KesiswaanClient({
       {activeTab === "kedisiplinan" && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-6 space-y-4 print:border-none print:shadow-none print:p-0 print:bg-transparent">
           <div className="print:hidden">
-            <h2 className="text-base font-bold text-gray-900 dark:text-white">Peringkat Kehadiran & Kedisiplinan Kelas</h2>
-            <p className="text-xs text-gray-500">Peringkat kelas berdasarkan persentase siswa hadir dan jumlah alpa.</p>
+            <div className="flex justify-between items-start">
+              <div>
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">Peringkat Kehadiran & Kedisiplinan Kelas</h2>
+                <p className="text-xs text-gray-500">Peringkat kelas berdasarkan persentase siswa hadir dan jumlah alpa.</p>
+              </div>
+              {canManagePiket && (
+                <button
+                  onClick={handleOpenCreatePiket}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition-all shadow-sm flex items-center gap-2"
+                >
+                  <Plus size={16} />
+                  Tambah Jadwal Piket
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="overflow-x-auto print:overflow-visible">
@@ -690,13 +710,15 @@ export function KesiswaanClient({
               <h2 className="text-base font-bold text-gray-900 dark:text-white">Buku Register Surat Dispensasi Kesiswaan</h2>
               <p className="text-xs text-gray-500">Surat Izin Resmi Kesiswaan untuk Lomba, Ekstrakurikuler, dan Tugas Sekolah.</p>
             </div>
-            <button
-              onClick={handleOpenCreate}
-              className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 text-xs font-semibold flex items-center gap-1.5"
-            >
-              <Plus size={15} />
-              Tambah Dispensasi
-            </button>
+            {(isCurrentUserGuruPiket || canManageDispensasi) && (
+              <button
+                onClick={handleOpenCreate}
+                className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 text-xs font-semibold flex items-center gap-1.5"
+              >
+                <Plus size={15} />
+                Tambah Dispensasi
+              </button>
+            )}
           </div>
 
           <div className="overflow-x-auto print:overflow-visible">
@@ -749,22 +771,27 @@ export function KesiswaanClient({
                       </td>
                       <td className="px-5 py-3.5 text-center print:hidden">
                         <div className="flex items-center justify-center gap-1">
-                          <button
-                            onClick={() => handleOpenEdit(item)}
-                            className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
-                            title="Edit Surat Dispensasi"
-                            aria-label="Edit Surat Dispensasi"
-                          >
-                            <Pencil size={15} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteDispensasi(item.id)}
-                            className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors"
-                            title="Hapus Surat Dispensasi"
-                            aria-label="Hapus Surat Dispensasi"
-                          >
-                            <Trash2 size={15} />
-                          </button>
+                          {(isCurrentUserGuruPiket || canManageDispensasi) && (
+                            <>
+                              <button
+                                onClick={() => handleOpenEdit(item)}
+                                className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
+                                title="Edit Surat Dispensasi"
+                                aria-label="Edit Surat Dispensasi"
+                              >
+                                <Pencil size={15} />
+                              </button>
+                              <button
+                                onClick={() => handleDelete(item.id)}
+                                disabled={isDeleting}
+                                className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors disabled:opacity-50"
+                                title="Hapus Surat Dispensasi"
+                                aria-label="Hapus Surat Dispensasi"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>

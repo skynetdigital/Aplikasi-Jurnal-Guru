@@ -12,9 +12,10 @@ interface JurnalClientProps {
   gurus: any[];
   mapels: any[];
   absensiHariIni: any[];
+  canWriteJurnal?: boolean;
 }
 
-export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni }: JurnalClientProps) {
+export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni, canWriteJurnal = false }: JurnalClientProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -61,6 +62,7 @@ export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni }
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Jurnal Guru</h1>
           <p className="text-gray-500 text-sm mt-1">Catatan kegiatan pembelajaran harian dan materi yang disampaikan.</p>
+          <p className="text-gray-500 text-sm mt-1">Isi dan pantau jurnal pembelajaran harian.</p>
         </div>
         <div className="flex items-center gap-3">
           <Link
@@ -70,13 +72,15 @@ export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni }
             <FileText size={16} />
             Rekap Jurnal
           </Link>
-          <button
-            onClick={() => setIsAdding(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex items-center gap-2"
-          >
-            <Plus size={16} />
-            Tambah Jurnal
-          </button>
+          {canWriteJurnal && (
+            <button
+              onClick={() => setIsAdding(true)}
+              className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex items-center justify-center gap-2"
+            >
+              <Plus size={16} />
+              Tambah Jurnal
+            </button>
+          )}
         </div>
       </div>
 
@@ -190,11 +194,11 @@ export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni }
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Guru Pengampu</label>
                   <select
+                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     value={form.guruId}
                     onChange={(e) => setForm({ ...form, guruId: e.target.value })}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700"
                   >
-                    {gurus.map((g) => (
+                    {gurus.map((g: any) => (
                       <option key={g.id} value={g.id}>
                         {g.nama}
                       </option>

@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getKonselingBKList } from "@/app/actions/bk";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
@@ -7,7 +7,9 @@ import { BkClient } from "@/components/BkClient";
 export const revalidate = 0;
 
 export default async function BkPage() {
-  await requireRole("bk", "read");
+  const session = await requireRole("bk", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManageBk = !!perms.bk?.manage;
   const [konselingList, siswas, kelases, jurusans, pengaturan, absensiDetail] = await Promise.all([
     getKonselingBKList(),
     prisma.siswa.findMany({
@@ -80,6 +82,7 @@ export default async function BkPage() {
       jurusans={jurusans}
       redFlagList={redFlagList}
       pengaturan={pengaturan}
+      canManageBk={canManageBk}
     />
   );
 }

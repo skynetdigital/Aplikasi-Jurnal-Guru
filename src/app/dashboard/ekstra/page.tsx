@@ -1,7 +1,7 @@
 import EkstraClient from "@/components/EkstraClient";
 import { getEkstrakurikulerList } from "@/app/actions/ekstra";
 import { getPengaturanSekolah } from "@/app/actions/pengaturan";
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -12,10 +12,11 @@ export const metadata = {
 };
 
 export default async function EkstraPage() {
-  await requireRole("ekstra", "read"); // Ensure logged in
+  const session = await requireRole("ekstra", "read"); // Ensure logged in
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManageEkstra = !!perms.ekstra?.manage;
   
   // Fetch initial data
-  const session = await getServerSession(authOptions);
   
   const [ekstraList, kelasList, tahunAjaranList, guruList, currentGuru, pengaturan] = await Promise.all([
     getEkstrakurikulerList(),
@@ -34,6 +35,7 @@ export default async function EkstraPage() {
       guruList={guruList}
       currentUserGuruId={currentGuru?.id}
       pengaturan={pengaturan}
+      canManageEkstra={canManageEkstra}
     />
   );
 }

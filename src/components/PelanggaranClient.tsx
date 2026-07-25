@@ -32,6 +32,7 @@ interface PelanggaranClientProps {
   pengaturan: any;
   userRole: string;
   currentGuruId?: string;
+  canManagePelanggaran?: boolean;
 }
 
 export function PelanggaranClient({
@@ -42,10 +43,10 @@ export function PelanggaranClient({
   pengaturan,
   userRole,
   currentGuruId,
+  canManagePelanggaran = false,
 }: PelanggaranClientProps) {
   const { data: session } = useSession();
-  const isWakaKesiswaan = userRole === "WAKA_KESISWAAN" || (userRole === "WAKIL_KEPALA_SEKOLAH" && !session?.user?.name?.toLowerCase().includes("kurikulum"));
-  const isFullAccess = ["ADMIN", "KEPALA_SEKOLAH", "GURU_BK", "WAKA_KESISWAAN"].includes(userRole) || isWakaKesiswaan;
+  const isFullAccess = canManagePelanggaran;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any | null>(null);

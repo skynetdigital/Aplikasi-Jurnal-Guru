@@ -1,9 +1,11 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { NilaiClient } from "@/components/NilaiClient";
 
 export default async function NilaiPage() {
-  await requireRole("nilai", "read");
+  const session = await requireRole("nilai", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canWriteNilai = !!perms.nilai?.write;
   const [kelases, mapels, siswas, nilais] = await Promise.all([
     prisma.kelas.findMany({ orderBy: { nama: "asc" } }),
     prisma.mapel.findMany({ orderBy: { nama: "asc" } }),
@@ -14,5 +16,5 @@ export default async function NilaiPage() {
     }),
   ]);
 
-  return <NilaiClient kelases={kelases} mapels={mapels} siswas={siswas} nilais={nilais} />;
+  return <NilaiClient kelases={kelases} mapels={mapels} siswas={siswas} nilais={nilais} canWriteNilai={canWriteNilai} />;
 }

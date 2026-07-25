@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { Plus, ShieldAlert } from "lucide-react";
 import Link from "next/link";
@@ -13,8 +13,9 @@ export default async function SiswaPage({
 }: {
   searchParams: Promise<{ q?: string; kelas?: string; jurusan?: string }>;
 }) {
-  await requireRole("kbm", "read");
-  const session = await getServerSession(authOptions);
+  const session = await requireRole("kbm", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManageSiswa = !!perms.kbm?.manage;
   const userRole = session?.user?.role || "GURU_MAPEL";
   const userId = session?.user?.id;
   const username = session?.user?.username;
@@ -99,13 +100,15 @@ export default async function SiswaPage({
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <ExcelActions type="siswa" />
-          <Link
-            href="/dashboard/siswa/tambah"
-            className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex"
-          >
-            <Plus size={16} />
-            Tambah Siswa
-          </Link>
+          {canManageSiswa && (
+            <Link
+              href="/dashboard/siswa/tambah"
+              className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex"
+            >
+              <Plus size={16} />
+              Tambah Siswa
+            </Link>
+          )}
         </div>
       </div>
 
@@ -159,7 +162,7 @@ export default async function SiswaPage({
                     </td>
                     <td className="px-6 py-4 text-center">
                       <div className="flex items-center justify-center">
-                        <SiswaActions siswa={siswa} kelases={kelases} />
+                        <SiswaActions siswa={siswa} kelases={kelases} canManageSiswa={canManageSiswa} />
                       </div>
                     </td>
                   </tr>

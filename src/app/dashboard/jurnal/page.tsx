@@ -1,9 +1,11 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { JurnalClient } from "@/components/JurnalClient";
 
 export default async function JurnalPage() {
-  await requireRole("jurnal", "read");
+  const session = await requireRole("jurnal", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canWriteJurnal = !!perms.jurnal?.write;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -41,6 +43,7 @@ export default async function JurnalPage() {
       gurus={gurus}
       mapels={mapels}
       absensiHariIni={absensiHariIni}
+      canWriteJurnal={canWriteJurnal}
     />
   );
 }

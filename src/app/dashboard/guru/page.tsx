@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth-guard";
+import { requireRole, getUserPermissions } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -11,7 +11,9 @@ export default async function GuruPage({
 }: {
   searchParams: Promise<{ q?: string; mapel?: string }>;
 }) {
-  await requireRole("kbm", "read");
+  const session = await requireRole("kbm", "read");
+  const perms = await getUserPermissions(session.user.role as string);
+  const canManageGuru = !!perms.kbm?.manage;
   const resolvedSearchParams = await searchParams;
   const query = resolvedSearchParams.q || "";
   const mapelQuery = resolvedSearchParams.mapel || "";
@@ -60,13 +62,15 @@ export default async function GuruPage({
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <ExcelActions type="guru" />
-          <Link
-            href="/dashboard/guru/tambah"
-            className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex"
-          >
-            <Plus size={16} />
-            Tambah Guru
-          </Link>
+          {canManageGuru && (
+            <Link
+              href="/dashboard/guru/tambah"
+              className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex"
+            >
+              <Plus size={16} />
+              Tambah Guru
+            </Link>
+          )}
         </div>
       </div>
 
@@ -122,7 +126,7 @@ export default async function GuruPage({
                       </td>
                       <td className="px-6 py-4 text-center">
                         <div className="flex items-center justify-center">
-                          <GuruActions guru={guru} />
+                          <GuruActions guru={guru} canManageGuru={canManageGuru} />
                         </div>
                       </td>
                     </tr>

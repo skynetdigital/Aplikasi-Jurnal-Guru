@@ -13,12 +13,14 @@ interface SiswaActionsProps {
     kelasId: string | null;
   };
   kelases: { id: string; nama: string }[];
+  canManageSiswa?: boolean;
 }
 
-export function SiswaActions({ siswa, kelases }: SiswaActionsProps) {
+export function SiswaActions({ siswa, kelases, canManageSiswa = false }: SiswaActionsProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const canManage = canManageSiswa;
 
   const [form, setForm] = useState({
     nama: siswa.nama,
@@ -56,28 +58,32 @@ export function SiswaActions({ siswa, kelases }: SiswaActionsProps) {
   return (
     <>
       <div className="flex items-center gap-2">
-        <button
-          onClick={() => setIsEditing(true)}
-          className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-          title="Edit Siswa"
-          aria-label="Edit Siswa"
-        >
-          <Edit size={16} />
-        </button>
+        {canManage && (
+          <button
+            onClick={() => setIsEditing(true)}
+            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+            title="Edit Siswa"
+            aria-label="Edit Siswa"
+          >
+            <Edit size={16} />
+          </button>
+        )}
 
-        <button
-          onClick={handleDelete}
-          disabled={isDeleting}
-          className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors disabled:opacity-50"
-          title="Hapus Siswa"
-          aria-label="Hapus Siswa"
-        >
-          {isDeleting ? <Loader2 size={16} className="animate-spin text-rose-600" /> : <Trash2 size={16} />}
-        </button>
+        {canManage && (
+          <button
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors disabled:opacity-50"
+            title="Hapus Siswa"
+            aria-label="Hapus Siswa"
+          >
+            {isDeleting ? <Loader2 size={16} className="animate-spin text-rose-600" /> : <Trash2 size={16} />}
+          </button>
+        )}
       </div>
 
       {/* Modal Edit Siswa */}
-      {isEditing && (
+      {isEditing && canManage && (
         <div className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5">
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">Edit Data Siswa</h3>

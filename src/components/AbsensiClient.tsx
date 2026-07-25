@@ -13,9 +13,10 @@ interface AbsensiClientProps {
   siswas: any[];
   jamPelajarans?: any[];
   todayAbsensis?: any[];
+  canWriteAbsensi?: boolean;
 }
 
-export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans = [], todayAbsensis = [] }: AbsensiClientProps) {
+export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans = [], todayAbsensis = [], canWriteAbsensi = false }: AbsensiClientProps) {
   const [selectedKelas, setSelectedKelas] = useState(kelases[0]?.id || "");
   const [selectedJurusan, setSelectedJurusan] = useState("");
   const [selectedTanggal, setSelectedTanggal] = useState(new Date().toISOString().split("T")[0]);
@@ -280,7 +281,7 @@ export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans
         </div>
       )}
 
-      {isEditMode && (
+      {isEditMode && canWriteAbsensi && (
         <div className="p-4 bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in slide-in-from-top">
           <div className="flex items-center gap-3">
             <Pencil size={20} className="text-blue-600 shrink-0" />
@@ -439,19 +440,6 @@ export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans
           <h3 className="font-bold text-gray-900 text-base">
             Daftar Presensi ({filteredSiswas.length} Siswa)
           </h3>
-
-          <button
-            onClick={handleSubmit}
-            disabled={loading || filteredSiswas.length === 0 || (isCurrentJamOccupied && !isEditMode)}
-            className={`px-5 py-2.5 rounded-xl transition-colors shadow-sm text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-              isEditMode
-                ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-200"
-                : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200"
-            }`}
-          >
-            {loading ? <Loader2 size={16} className="animate-spin" /> : isEditMode ? <RefreshCw size={16} /> : <Save size={16} />}
-            {isEditMode ? "Perbarui Absensi Sesi Ini" : "Simpan Absensi"}
-          </button>
         </div>
 
         <div className="overflow-x-auto">
@@ -557,6 +545,23 @@ export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans
             </tbody>
           </table>
         </div>
+        
+        {canWriteAbsensi && (
+          <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end rounded-b-2xl">
+            <button
+              onClick={handleSubmit}
+              disabled={loading || filteredSiswas.length === 0 || (isCurrentJamOccupied && !isEditMode)}
+              className={`px-5 py-2.5 rounded-xl transition-colors shadow-sm text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+                isEditMode
+                  ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-200"
+                  : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200"
+              }`}
+            >
+              {loading ? <Loader2 size={16} className="animate-spin" /> : isEditMode ? <RefreshCw size={16} /> : <Save size={16} />}
+              {isEditMode ? "Perbarui Absensi Sesi Ini" : "Simpan Absensi"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
