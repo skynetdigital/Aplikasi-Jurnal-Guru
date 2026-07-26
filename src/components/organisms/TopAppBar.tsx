@@ -33,7 +33,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
       <div className="flex items-center justify-between h-14 px-4 sm:px-6">
         
         {/* Left Section */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pl-14 sm:pl-0">
           {showBack && (
             <button
               onClick={() => router.back()}

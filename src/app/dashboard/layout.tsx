@@ -35,7 +35,7 @@ export default async function DashboardLayout({
 
         {/* Mobile App Bar */}
         <div className="block sm:hidden print:hidden">
-          <TopAppBar title="Jurnal Guru" showAvatar={false} />
+          <TopAppBar title="Sistem Informasi Manajemen Sekolah" showAvatar={false} />
         </div>
 
         <main className="flex-1 p-4 lg:p-8 w-full max-w-7xl mx-auto">
