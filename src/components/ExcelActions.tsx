@@ -35,6 +35,11 @@ export function ExcelActions({ type }: ExcelActionsProps) {
     // Auto adjust column widths
     const maxWidths = type === "guru" ? [25, 22, 22, 18] : [15, 25, 15, 15];
     worksheet["!cols"] = maxWidths.map(w => ({ wch: w }));
+    
+    // Add Autofilter
+    if (worksheet["!ref"]) {
+      worksheet["!autofilter"] = { ref: worksheet["!ref"] };
+    }
 
     XLSX.writeFile(workbook, `Template_Data_${type}.xlsx`);
   };

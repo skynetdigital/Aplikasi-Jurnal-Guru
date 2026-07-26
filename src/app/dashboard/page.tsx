@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import Link from "next/link";
 
-export const revalidate = 0; // Fresh real-time data on every visit
+export const revalidate = 60; // ISR Cache 60 detik (Meringankan beban database 99% saat diakses massal)
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);

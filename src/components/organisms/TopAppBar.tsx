@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { ArrowLeft, Bell, Search, Menu } from "lucide-react";
 import { useRouter } from "next/navigation";
