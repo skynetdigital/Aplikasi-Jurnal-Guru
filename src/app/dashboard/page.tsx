@@ -146,8 +146,8 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Quick Actions (Mobile Grid) */}
-      <div className="grid grid-cols-4 sm:grid-cols-4 gap-3 sm:gap-6">
+      {/* Quick Actions (Sembunyikan di Mobile karena sudah ada Bottom Navigation) */}
+      <div className="hidden sm:grid sm:grid-cols-4 gap-3 sm:gap-6">
         {[
           { name: "Absensi", icon: CalendarCheck, color: "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400", href: "/dashboard/absensi" },
           { name: "Jurnal", icon: FileText, color: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400", href: "/dashboard/jurnal" },
