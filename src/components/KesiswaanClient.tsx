@@ -556,17 +556,15 @@ export function KesiswaanClient({
             Cetak PDF Rekap
           </button>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            {(isCurrentUserGuruPiket || canManageDispensasi) && (
-              <button
-                onClick={handleOpenCreate}
-                className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm shadow-blue-200 text-sm font-medium flex"
-              >
-                <Plus size={16} />
-                Terbitkan Dispensasi
-              </button>
-            )}
-          </div>
+          {(isCurrentUserGuruPiket || canManageDispensasi) && (
+            <button
+              onClick={handleOpenCreate}
+              className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-xs font-semibold flex items-center gap-2"
+            >
+              <Plus size={16} />
+              Terbitkan Dispensasi
+            </button>
+          )}
         </div>
       </div>
 
