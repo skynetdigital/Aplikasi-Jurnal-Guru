@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { Users, GraduationCap, School, CalendarCheck, AlertTriangle, ShieldAlert, PhoneCall, CheckCircle2, Megaphone, Clock, ExternalLink, ArrowRight } from "lucide-react";
+import { Users, GraduationCap, School, CalendarCheck, AlertTriangle, ShieldAlert, PhoneCall, CheckCircle2, Megaphone, Clock, ExternalLink, ArrowRight, FileText } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import Link from "next/link";
@@ -127,12 +127,49 @@ export default async function DashboardPage() {
   ).sort((a, b) => b.alpa - a.alpa || b.sakitIzin - a.sakitIzin);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-500 pb-8">
+      {/* Mobile-First Header Greeting */}
+      <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-900/20 relative overflow-hidden">
+        {/* Abstract decorative shapes */}
+        <div className="absolute top-0 right-0 -mr-8 -mt-8 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
+        <div className="absolute bottom-0 right-1/4 w-24 h-24 rounded-full bg-blue-400/20 blur-xl"></div>
+        
+        <div className="relative z-10">
+          <p className="text-blue-100 font-medium mb-1 opacity-90">Selamat Datang,</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+            {username === "admin" ? "Administrator" : session?.user?.name || "Guru"}
+          </h1>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs font-semibold text-blue-50 border border-white/20">
+            <School size={14} />
+            <span>{userRole.replace(/_/g, " ")}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions (Mobile Grid) */}
+      <div className="grid grid-cols-4 sm:grid-cols-4 gap-3 sm:gap-6">
+        {[
+          { name: "Absensi", icon: CalendarCheck, color: "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400", href: "/dashboard/absensi" },
+          { name: "Jurnal", icon: FileText, color: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400", href: "/dashboard/jurnal" },
+          { name: "Pelanggaran", icon: AlertTriangle, color: "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400", href: "/dashboard/pelanggaran" },
+          { name: "Siswa", icon: Users, color: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400", href: "/dashboard/siswa" },
+        ].map((action, idx) => (
+          <Link key={idx} href={action.href} className="flex flex-col items-center gap-2 group focus:outline-none">
+            <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg group-active:scale-95 ${action.color}`}>
+              <action.icon size={24} className="sm:w-7 sm:h-7" />
+            </div>
+            <span className="text-xs sm:text-sm font-semibold text-gray-700 dark:text-slate-300 text-center">
+              {action.name}
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-t border-gray-100 dark:border-slate-800 pt-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Beranda Utama</h1>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Ringkasan Statistik</h2>
           <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">
-            Ringkasan statistik real-time & sistem peringatan dini presensi siswa.
+            Data real-time & peringatan dini presensi.
           </p>
         </div>
         {isWaliKelasOnly && (
