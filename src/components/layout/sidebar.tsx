@@ -96,7 +96,7 @@ export function Sidebar({ permissions = {} }: { permissions?: Record<string, Rec
 
       {/* Sidebar Container */}
       <aside className={`
-        fixed top-0 left-0 z-40 h-screen w-72 transition-transform duration-300 ease-in-out
+        fixed top-0 left-0 z-40 h-[100dvh] w-72 transition-transform duration-300 ease-in-out
         bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-xl flex flex-col print:hidden
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
@@ -161,18 +161,18 @@ export function Sidebar({ permissions = {} }: { permissions?: Record<string, Rec
         </div>
 
         {/* Footer actions */}
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-gray-100 dark:border-slate-800">
           <Link
             href="/dashboard/profil"
             onClick={() => setIsMobileOpen(false)}
-            className="flex items-center px-4 py-3 mb-4 rounded-xl bg-gray-50 hover:bg-blue-50/60 border border-gray-100 transition-colors group cursor-pointer"
+            className="flex items-center px-4 py-3 mb-4 rounded-xl bg-gray-50 dark:bg-slate-800 hover:bg-blue-50/60 dark:hover:bg-slate-700 border border-gray-100 dark:border-slate-700 transition-colors group cursor-pointer"
           >
             <div className="w-9 h-9 rounded-full bg-blue-100 group-hover:bg-blue-200 flex items-center justify-center text-blue-700 font-bold transition-colors">
               {session?.user?.name?.charAt(0) || "U"}
             </div>
             <div className="ml-3 overflow-hidden">
-              <p className="text-sm font-medium text-gray-900 group-hover:text-blue-700 transition-colors truncate">{session?.user?.name}</p>
-              <p className="text-xs text-gray-500 truncate">{session?.user?.username}</p>
+              <p className="text-sm font-medium text-gray-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">{session?.user?.name}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{session?.user?.username}</p>
             </div>
           </Link>
           
