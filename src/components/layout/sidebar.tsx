@@ -96,7 +96,7 @@ export function Sidebar({ permissions = {} }: { permissions?: Record<string, Rec
 
       {/* Sidebar Container */}
       <aside className={`
-        fixed top-0 left-0 z-40 h-[100dvh] w-72 transition-transform duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-40 w-72 transition-transform duration-300 ease-in-out
         bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-xl flex flex-col print:hidden
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>

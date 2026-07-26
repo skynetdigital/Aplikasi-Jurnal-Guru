@@ -14,6 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 import { prisma } from "@/lib/prisma";
+import type { Viewport } from "next";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   let logoUrl = "/favicon.ico";
