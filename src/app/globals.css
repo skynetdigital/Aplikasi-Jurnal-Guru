@@ -19,6 +19,21 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Mobile Responsive Tables */
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  table {
+    display: table;
+    white-space: normal;
+  }
+}
+
+
 /* Global Cursor Pointer UX Enhancement */
 button,
 a,
