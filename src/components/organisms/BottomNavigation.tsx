@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, CalendarCheck, FileText, AlertTriangle, Settings } from "lucide-react";
 
-export const BottomNavigation = () => {
+export const BottomNavigation = ({ role }: { role?: string }) => {
   const pathname = usePathname();
 
   const navItems = [
@@ -13,8 +13,11 @@ export const BottomNavigation = () => {
     { name: "Absensi", href: "/dashboard/absensi", icon: CalendarCheck },
     { name: "Jurnal", href: "/dashboard/jurnal", icon: FileText },
     { name: "Kesiswaan", href: "/dashboard/kesiswaan", icon: AlertTriangle },
-    { name: "Setting", href: "/dashboard/pengaturan", icon: Settings },
   ];
+
+  if (role === "ADMIN") {
+    navItems.push({ name: "Setting", href: "/dashboard/pengaturan", icon: Settings });
+  }
 
   return (
     <nav 

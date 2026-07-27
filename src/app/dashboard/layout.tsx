@@ -43,7 +43,7 @@ export default async function DashboardLayout({
         </main>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigation role={role} />
     </div>
   );
 }
