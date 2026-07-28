@@ -32,6 +32,13 @@ table {
     white-space: normal;
   }
 }
+@media print {
+  table {
+    display: table !important;
+    white-space: normal !important;
+    width: 100% !important;
+  }
+}
 
 
 /* Global Cursor Pointer UX Enhancement */
