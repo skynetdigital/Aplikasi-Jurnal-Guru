@@ -1006,7 +1006,9 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
           <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-gray-100">
             {[
               { id: "WAKA_KURIKULUM", label: "Waka Kurikulum" },
+              { id: "STAF_KURIKULUM", label: "Staf Kurikulum" },
               { id: "WAKA_KESISWAAN", label: "Waka Kesiswaan" },
+              { id: "WAKA_SARPRAS", label: "Waka Sarpras" },
               { id: "GURU_BK", label: "Guru BK" },
               { id: "GURU_PIKET", label: "Guru Piket" },
               { id: "WALI_KELAS", label: "Wali Kelas" },

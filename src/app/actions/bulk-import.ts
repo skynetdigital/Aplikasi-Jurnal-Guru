@@ -32,7 +32,7 @@ export async function importGurus(data: any[]) {
         let roleVal: any = "GURU_MAPEL";
         if (item.role) {
           const rUpper = String(item.role).trim().toUpperCase();
-          if (["KEPALA_SEKOLAH", "WAKIL_KEPALA_SEKOLAH", "WAKA_KURIKULUM", "WAKA_KESISWAAN", "WALI_KELAS", "GURU_BK", "GURU_PIKET", "GURU_MAPEL"].includes(rUpper)) {
+          if (["KEPALA_SEKOLAH", "WAKIL_KEPALA_SEKOLAH", "WAKA_KURIKULUM", "WAKA_KESISWAAN", "WAKA_SARPRAS", "STAF_KURIKULUM", "WALI_KELAS", "GURU_BK", "GURU_PIKET", "GURU_MAPEL", "PEMBINA_EKSTRA"].includes(rUpper)) {
             roleVal = rUpper;
           }
         }
