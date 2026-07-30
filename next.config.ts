@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     "192.168.1.133:3000",
     "192.168.1.133",
   ],
+  output: "standalone",
 };
 
 export default nextConfig;
