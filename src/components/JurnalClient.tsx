@@ -5,6 +5,7 @@ import { Plus, BookOpen, Clock, Calendar, FileText, Loader2, CheckCircle2, UserX
 import { createJurnal } from "@/app/actions/jurnal";
 import Link from "next/link";
 import { toast } from "sonner";
+import { getTodayDateString } from "@/lib/date-utils";
 
 interface JurnalClientProps {
   jurnals: any[];
@@ -19,8 +20,7 @@ export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni, 
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getTodayDateString();
 
   const [form, setForm] = useState({
     tanggal: todayStr,
@@ -154,7 +154,6 @@ export function JurnalClient({ jurnals, kelases, gurus, mapels, absensiHariIni, 
                   <input
                     type="date"
                     required
-                    max={todayStr}
                     value={form.tanggal}
                     onChange={(e) => setForm({ ...form, tanggal: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm"

@@ -77,3 +77,27 @@ export function getStartAndEndOfDay(dateInput: Date | string = new Date()) {
   const endOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
   return { startOfDay, endOfDay };
 }
+
+/**
+ * Mendapatkan string tanggal hari ini dalam format YYYY-MM-DD menurut waktu lokal perangkat (bukan UTC/Greenwich)
+ */
+export function getTodayDateString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Mengubah Date atau string menjadi format YYYY-MM-DD menurut waktu lokal perangkat
+ */
+export function toLocalDateString(dateInput?: Date | string | null): string {
+  if (!dateInput) return "";
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return "";
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}

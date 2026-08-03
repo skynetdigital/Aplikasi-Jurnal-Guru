@@ -5,6 +5,7 @@ import { Clock, RotateCcw, Save, Loader2, CheckCircle2, FileText, Pencil, Refres
 import { saveAbsensi, updateAbsensi, getAbsensisByDate } from "@/app/actions/absensi";
 import Link from "next/link";
 import { toast } from "sonner";
+import { getTodayDateString } from "@/lib/date-utils";
 
 interface AbsensiClientProps {
   kelases: any[];
@@ -19,7 +20,7 @@ interface AbsensiClientProps {
 export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans = [], todayAbsensis = [], canWriteAbsensi = false }: AbsensiClientProps) {
   const [selectedKelas, setSelectedKelas] = useState(kelases[0]?.id || "");
   const [selectedJurusan, setSelectedJurusan] = useState("");
-  const [selectedTanggal, setSelectedTanggal] = useState(new Date().toISOString().split("T")[0]);
+  const [selectedTanggal, setSelectedTanggal] = useState(getTodayDateString());
   const [selectedMapel, setSelectedMapel] = useState(mapels[0]?.id || "");
   const [selectedJamId, setSelectedJamId] = useState("");
   const [jamMulai, setJamMulai] = useState("07:00");
@@ -306,7 +307,6 @@ export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans
             <input
               type="date"
               value={selectedTanggal}
-              max={new Date().toISOString().split("T")[0]}
               onChange={(e) => setSelectedTanggal(e.target.value)}
               className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
