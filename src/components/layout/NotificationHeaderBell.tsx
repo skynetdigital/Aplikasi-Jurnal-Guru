@@ -60,10 +60,11 @@ export function NotificationHeaderBell() {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
+        className="p-2 rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative active:scale-95"
         title="Pusat Notifikasi & Pengumuman Global"
+        aria-label="Pusat Notifikasi"
       >
-        <Bell size={20} />
+        <Bell size={19} />
         {unreadCount > 0 && (
           <span className="absolute top-1 right-1 w-4 h-4 bg-rose-600 text-white rounded-full text-[10px] font-bold flex items-center justify-center animate-pulse">
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -72,32 +73,39 @@ export function NotificationHeaderBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-          {/* Header Dropdown */}
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Megaphone size={18} className="text-blue-600 dark:text-blue-400" />
-              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">Pengumuman & Notifikasi</h3>
-            </div>
+        <>
+          {/* Mobile backdrop */}
+          <div 
+            className="fixed inset-0 z-40 bg-black/20 sm:hidden"
+            onClick={() => setIsOpen(false)}
+          />
 
-            <div className="flex items-center gap-2">
-              {unreadCount > 0 && (
+          <div className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-auto sm:mt-2 w-[calc(100vw-24px)] max-w-[360px] sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+            {/* Header Dropdown */}
+            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Megaphone size={17} className="text-blue-600 dark:text-blue-400" />
+                <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100">Pengumuman & Notifikasi</h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllRead}
+                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-semibold"
+                  >
+                    <CheckCheck size={14} />
+                    Dibaca
+                  </button>
+                )}
                 <button
-                  onClick={handleMarkAllRead}
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium"
+                  onClick={() => setIsOpen(false)}
+                  className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full"
                 >
-                  <CheckCheck size={14} />
-                  Tandai Dibaca
+                  <X size={16} />
                 </button>
-              )}
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"
-              >
-                <X size={16} />
-              </button>
+              </div>
             </div>
-          </div>
 
           {/* List Notifikasi */}
           <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
@@ -165,6 +173,7 @@ export function NotificationHeaderBell() {
             </Link>
           </div>
         </div>
+        </>
       )}
     </div>
   );

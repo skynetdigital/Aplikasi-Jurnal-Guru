@@ -17,18 +17,19 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-amber-400 hover:bg-gray-200 dark:hover:bg-slate-700 transition-all shadow-xs border border-gray-200 dark:border-slate-700 flex items-center justify-center gap-1.5 text-xs font-semibold"
+      className="p-2 sm:px-3 sm:py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-amber-400 transition-all border border-slate-200/80 dark:border-slate-700 flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95 select-none"
       title={`Beralih ke mode ${theme === "light" ? "Gelap (Dark)" : "Terang (Light)"}`}
+      aria-label="Ubah Tema Tampilan"
     >
       {theme === "light" ? (
         <>
           <Moon size={16} className="text-slate-700" />
-          <span className="hidden sm:inline">Mode Gelap</span>
+          <span className="hidden sm:inline">Gelap</span>
         </>
       ) : (
         <>
           <Sun size={16} className="text-amber-400 animate-spin-slow" />
-          <span className="hidden sm:inline">Mode Terang</span>
+          <span className="hidden sm:inline">Terang</span>
         </>
       )}
     </button>

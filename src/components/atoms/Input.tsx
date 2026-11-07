@@ -24,21 +24,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   ) => {
     const widthClass = fullWidth ? "w-full" : "";
     const errorClass = error
-      ? "border-red-500 focus:ring-red-500/20"
-      : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 dark:border-slate-700 dark:focus:border-blue-400";
+      ? "border-rose-500 focus:ring-rose-500/20 dark:border-rose-500"
+      : "border-slate-300 hover:border-slate-400 focus:border-blue-600 focus:ring-blue-600/20 dark:border-slate-700 dark:hover:border-slate-600 dark:focus:border-blue-400";
 
-    const disabledClass = disabled ? "bg-gray-50 text-gray-400 cursor-not-allowed dark:bg-slate-800 dark:text-slate-500" : "bg-white dark:bg-slate-900";
+    const disabledClass = disabled
+      ? "bg-slate-100 text-slate-400 cursor-not-allowed dark:bg-slate-800/60 dark:text-slate-500"
+      : "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100";
 
     return (
       <div className={`flex flex-col gap-1.5 ${widthClass}`}>
         {label && (
-          <label className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 px-0.5">
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3 text-gray-400 pointer-events-none">
+            <div className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none flex items-center justify-center">
               {leftIcon}
             </div>
           )}
@@ -46,9 +48,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             disabled={disabled}
             className={`
-              h-10 w-full rounded-xl border px-3 text-sm transition-all focus:outline-none focus:ring-4
-              ${leftIcon ? "pl-9" : ""}
-              ${rightIcon ? "pr-9" : ""}
+              h-11 w-full rounded-2xl border px-3.5 text-sm transition-all duration-200 focus:outline-none focus:ring-3
+              ${leftIcon ? "pl-10" : ""}
+              ${rightIcon ? "pr-10" : ""}
               ${errorClass}
               ${disabledClass}
               ${className}
@@ -56,13 +58,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3 text-gray-400 pointer-events-none">
+            <div className="absolute right-3.5 text-slate-400 dark:text-slate-500 pointer-events-none flex items-center justify-center">
               {rightIcon}
             </div>
           )}
         </div>
         {error && (
-          <span className="text-xs font-medium text-red-500 dark:text-red-400">
+          <span className="text-xs font-medium text-rose-600 dark:text-rose-400 px-1">
             {error}
           </span>
         )}

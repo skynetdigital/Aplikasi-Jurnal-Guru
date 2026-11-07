@@ -30,10 +30,10 @@ export function TimezoneHeaderBadge() {
   if (!timeString) return null;
 
   return (
-    <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-blue-50/80 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 text-blue-900 dark:text-blue-200 rounded-xl text-xs font-semibold shadow-xs animate-in fade-in">
-      <Clock size={14} className="text-blue-600 dark:text-blue-400 animate-pulse" />
+    <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 bg-blue-50/80 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-900/50 text-blue-900 dark:text-blue-200 rounded-full text-xs font-semibold shadow-xs animate-in fade-in select-none">
+      <Clock size={14} className="text-blue-600 dark:text-blue-400" />
       <span>{timeString}</span>
-      <span className="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[10px] font-bold uppercase tracking-wider">
+      <span className="px-2 py-0.5 bg-blue-600 text-white rounded-full text-[10px] font-bold uppercase tracking-wider">
         {tzLabel}
       </span>
     </div>

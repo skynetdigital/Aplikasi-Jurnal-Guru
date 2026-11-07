@@ -547,18 +547,18 @@ export function AbsensiClient({ kelases, jurusans, mapels, siswas, jamPelajarans
         </div>
         
         {canWriteAbsensi && (
-          <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end rounded-b-2xl">
+          <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex justify-end rounded-b-2xl">
             <button
               onClick={handleSubmit}
               disabled={loading || filteredSiswas.length === 0 || (isCurrentJamOccupied && !isEditMode)}
-              className={`px-5 py-2.5 rounded-xl transition-colors shadow-sm text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`w-full sm:w-auto px-6 py-3 rounded-full transition-all duration-200 shadow-md text-sm font-bold flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] select-none ${
                 isEditMode
-                  ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-200"
-                  : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200"
+                  ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-500/25"
+                  : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/25"
               }`}
             >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : isEditMode ? <RefreshCw size={16} /> : <Save size={16} />}
-              {isEditMode ? "Perbarui Absensi Sesi Ini" : "Simpan Absensi"}
+              {loading ? <Loader2 size={18} className="animate-spin" /> : isEditMode ? <RefreshCw size={18} /> : <Save size={18} />}
+              <span>{isEditMode ? "Perbarui Absensi Sesi Ini" : "Simpan Absensi"}</span>
             </button>
           </div>
         )}

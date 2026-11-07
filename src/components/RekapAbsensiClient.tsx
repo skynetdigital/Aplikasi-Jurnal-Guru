@@ -290,12 +290,30 @@ export function RekapAbsensiClient({
         </div>
       </div>
 
-      {/* Modal Edit Record Presensi Siswa Rekap */}
+      {/* Modal Edit Record Presensi Siswa Rekap (M3 Mobile-First Bottom Sheet / Dialog) */}
       {editingItem && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5">
-            <h3 className="text-lg font-bold text-gray-900">Perbaiki Absensi Siswa</h3>
-            <div className="p-3 bg-gray-50 rounded-xl space-y-1 text-xs text-gray-600">
+        <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+          <div 
+            className="bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl space-y-4 border-t sm:border border-slate-200/80 dark:border-slate-800 animate-in slide-in-from-bottom sm:zoom-in-95 duration-200"
+            style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+          >
+            {/* Mobile Drag Indicator */}
+            <div className="w-full flex justify-center pt-1 pb-1 sm:hidden">
+              <div className="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full" />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Perbaiki Absensi Siswa</h3>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-1 text-xs text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-800">
               <p><strong>Nama:</strong> {editingItem.siswa?.nama}</p>
               <p><strong>Kelas:</strong> {editingItem.siswa?.kelas?.nama || "-"}</p>
               <p><strong>Tanggal:</strong> {new Date(editingItem.absensi?.tanggal).toLocaleDateString("id-ID")}</p>
@@ -303,11 +321,11 @@ export function RekapAbsensiClient({
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Status Kehadiran</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Kehadiran</label>
                 <select
                   value={editStatus}
                   onChange={(e: any) => setEditStatus(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3.5 h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
                 >
                   <option value="HADIR">HADIR (H)</option>
                   <option value="SAKIT">SAKIT (S)</option>
@@ -317,28 +335,28 @@ export function RekapAbsensiClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Catatan / Keterangan</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan / Keterangan</label>
                 <input
                   type="text"
                   value={editKeterangan}
                   onChange={(e) => setEditKeterangan(e.target.value)}
                   placeholder="Misal: Surat Dokter, Ada Acara Keluarga..."
-                  className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full px-3.5 h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2">
+              <div className="pt-3 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
+                  className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full text-xs sm:text-sm font-semibold transition-all active:scale-95"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all flex items-center gap-2 disabled:opacity-50 active:scale-95"
                 >
                   {saving && <Loader2 size={16} className="animate-spin" />}
                   Simpan Perubahan

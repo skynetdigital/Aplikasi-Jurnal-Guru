@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { KopSurat } from "@/components/KopSurat";
 import { getExcelSchoolHeader } from "@/lib/excel-utils";
-import { FileSpreadsheet, Printer, Search } from "lucide-react";
+import { FileSpreadsheet, Printer, Search, BookOpen, Clock, User, Calendar } from "lucide-react";
 import * as XLSX from "xlsx";
 
 interface RekapJurnalClientProps {
@@ -72,7 +72,7 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500 pb-12">
       {/* Header Cetak Kop Surat */}
       <KopSurat pengaturan={pengaturan} />
       <div className="mt-4 text-center hidden print:block">
@@ -81,20 +81,20 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Rekapitulasi Jurnal Guru</h1>
-          <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">Laporan rekap kegiatan pembelajaran harian, mingguan, dan bulanan.</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Rekapitulasi Jurnal Guru</h1>
+          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">Laporan rekap kegiatan pembelajaran harian, mingguan, dan bulanan.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <button
             onClick={handleExportExcel}
-            className="px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors shadow-sm text-sm font-medium flex items-center gap-2"
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition-all shadow-sm text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 touch-target"
           >
             <FileSpreadsheet size={16} />
             Export Excel
           </button>
           <button
             onClick={handlePrintPDF}
-            className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm font-medium flex items-center gap-2"
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-all shadow-sm text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 touch-target"
           >
             <Printer size={16} />
             Cetak PDF
@@ -102,14 +102,14 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
         </div>
       </div>
 
-      {/* Filter */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
+      {/* Filter M3 Container */}
+      <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-[24px] border border-slate-200/80 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
         <div>
-          <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Filter Waktu</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Filter Waktu</label>
           <select
             value={rentang}
             onChange={(e: any) => setRentang(e.target.value)}
-            className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white"
+            className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
           >
             <option value="harian">Harian (Hari Ini)</option>
             <option value="mingguan">Mingguan (7 Hari Terakhir)</option>
@@ -118,11 +118,11 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Filter Kelas</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Filter Kelas</label>
           <select
             value={kelas}
             onChange={(e) => setKelas(e.target.value)}
-            className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white"
+            className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
           >
             <option value="">Semua Kelas</option>
             {kelases.map((k) => (
@@ -134,25 +134,73 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Cari Materi / Guru</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cari Materi / Guru</label>
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
+            <Search className="absolute left-3.5 top-3 text-slate-400" size={16} />
             <input
               type="text"
               placeholder="Cari materi atau nama guru..."
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
         </div>
       </div>
 
-      {/* Tabel Rekap */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden p-6 space-y-4 print:shadow-none print:border-none print:p-0 print:bg-transparent print:rounded-none">
+      {/* Mobile Card View (sm:hidden) */}
+      <div className="sm:hidden space-y-3 print:hidden">
+        {filteredData.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 rounded-[24px] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-slate-400 text-sm">
+            Tidak ada rekap jurnal ditemukan untuk filter ini
+          </div>
+        ) : (
+          filteredData.map((j) => (
+            <div
+              key={j.id}
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-xs rounded-full font-semibold">
+                  {j.kelas?.nama}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <Calendar size={12} />
+                  {new Date(j.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <BookOpen size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
+                  {j.mapel?.nama}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Materi: </span>
+                  {j.materi}
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-1.5 truncate max-w-[65%]">
+                  <User size={13} className="shrink-0 text-slate-400" />
+                  <span className="truncate">{j.guru?.nama}</span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0 text-[11px]">
+                  <Clock size={12} className="text-slate-400" />
+                  <span>{j.jamMulai}-{j.jamSelesai}</span>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Tabel Rekap (Desktop & Print) */}
+      <div className="hidden sm:block print:block bg-white dark:bg-slate-900 rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden p-6 space-y-4 print:shadow-none print:border-none print:p-0 print:bg-transparent print:rounded-none">
         <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:!text-black print:text-xs print:border-collapse print:border print:border-black">
-            <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
+          <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300 print:!text-black print:text-xs print:border-collapse print:border print:border-black">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
               <tr>
                 <th className="px-4 py-3 print:border print:border-black">No</th>
                 <th className="px-4 py-3 print:border print:border-black">Tanggal</th>
@@ -164,24 +212,24 @@ export function RekapJurnalClient({ jurnals, kelases, pengaturan }: RekapJurnalC
                 <th className="px-4 py-3 print:border print:border-black">Materi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-none">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-none">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:!text-black">
+                  <td colSpan={8} className="px-6 py-8 text-center text-slate-400 print:border print:border-black print:!text-black">
                     Tidak ada rekap jurnal ditemukan untuk filter ini
                   </td>
                 </tr>
               ) : (
                 filteredData.map((j, idx) => (
-                  <tr key={j.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
-                    <td className="px-4 py-3 font-medium text-gray-900 dark:text-white print:border print:border-black print:!text-black">{idx + 1}</td>
+                  <tr key={j.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
+                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-white print:border print:border-black print:!text-black">{idx + 1}</td>
                     <td className="px-4 py-3 print:border print:border-black print:!text-black">{new Date(j.tanggal).toLocaleDateString("id-ID")}</td>
                     <td className="px-4 py-3 font-semibold print:border print:border-black print:!text-black">{j.kelas.nama}</td>
                     <td className="px-4 py-3 print:border print:border-black print:!text-black">{j.mapel.nama}</td>
                     <td className="px-4 py-3 font-medium print:border print:border-black print:!text-black">{j.guru.nama}</td>
                     <td className="px-4 py-3 print:border print:border-black print:!text-black">{j.jamMulai} - {j.jamSelesai}</td>
                     <td className="px-4 py-3 print:border print:border-black print:!text-black">
-                      <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded font-medium print:bg-transparent print:p-0 print:!text-black">
+                      <span className="px-2.5 py-0.5 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-xs rounded-full font-medium print:bg-transparent print:p-0 print:!text-black">
                         {j.statusPembelajaran}
                       </span>
                     </td>

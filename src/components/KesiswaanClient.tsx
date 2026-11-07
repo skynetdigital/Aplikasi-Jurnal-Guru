@@ -539,10 +539,10 @@ export function KesiswaanClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <button
             onClick={handleExportExcel}
-            className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors shadow-sm text-xs font-semibold flex items-center gap-2"
+            className="flex-1 sm:flex-none px-4 h-11 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition-all shadow-md shadow-emerald-500/20 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 select-none"
           >
             <FileSpreadsheet size={16} />
             Export Excel
@@ -550,16 +550,16 @@ export function KesiswaanClient({
 
           <button
             onClick={handlePrintPDF}
-            className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-xs font-semibold flex items-center gap-2"
+            className="flex-1 sm:flex-none px-4 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-all shadow-md shadow-blue-500/20 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 select-none"
           >
             <Printer size={16} />
-            Cetak PDF Rekap
+            Cetak PDF
           </button>
 
           {(isCurrentUserGuruPiket || canManageDispensasi) && (
             <button
               onClick={handleOpenCreate}
-              className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-xs font-semibold flex items-center gap-2"
+              className="w-full sm:w-auto px-5 h-11 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition-all shadow-md shadow-indigo-500/20 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 select-none"
             >
               <Plus size={16} />
               Terbitkan Dispensasi
@@ -568,8 +568,8 @@ export function KesiswaanClient({
         </div>
       </div>
 
-      {/* Executive Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
+      {/* Executive Overview Cards (M3 2-cols on mobile, 4-cols on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:hidden">
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg">
             {stats.tingkatKehadiranPercent}%
@@ -611,30 +611,30 @@ export function KesiswaanClient({
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-slate-800 pb-2 print:hidden">
+      {/* Tabs Navigation (M3 Pill Tabs) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 print:hidden select-none">
         <button
           onClick={() => setActiveTab("kedisiplinan")}
-          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 active:scale-95 ${
             activeTab === "kedisiplinan"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
           <ShieldCheck size={16} />
-          Leaderboard Kedisiplinan Kelas
+          Kedisiplinan Kelas
         </button>
 
         <button
           onClick={() => setActiveTab("dispensasi")}
-          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 active:scale-95 ${
             activeTab === "dispensasi"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
           <Award size={16} />
-          Buku Dispensasi Kesiswaan
+          Buku Dispensasi
         </button>
       </div>
 

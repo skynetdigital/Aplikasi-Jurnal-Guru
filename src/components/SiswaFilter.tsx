@@ -38,17 +38,17 @@ export function SiswaFilter({ kelases, jurusans }: SiswaFilterProps) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 items-center">
+    <div className="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-center">
       {/* Input Cari Nama / NISN */}
       <div className="relative flex-1 w-full">
-        <Search className="absolute left-3.5 top-2.5 text-gray-400" size={18} />
+        <Search className="absolute left-3.5 top-3 text-slate-400" size={18} />
         <input
           type="text"
           aria-label="Cari berdasarkan Nama atau NISN"
           placeholder="Cari berdasarkan Nama atau NISN..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+          className="w-full pl-10 pr-4 h-11 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
         />
       </div>
 
@@ -57,7 +57,7 @@ export function SiswaFilter({ kelases, jurusans }: SiswaFilterProps) {
         aria-label="Filter Kelas"
         value={kelas}
         onChange={(e) => setKelas(e.target.value)}
-        className="w-full sm:w-44 px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+        className="w-full sm:w-44 px-3.5 h-11 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
       >
         <option value="">Semua Kelas</option>
         {kelases.map((k) => (
@@ -72,7 +72,7 @@ export function SiswaFilter({ kelases, jurusans }: SiswaFilterProps) {
         aria-label="Filter Jurusan"
         value={jurusan}
         onChange={(e) => setJurusan(e.target.value)}
-        className="w-full sm:w-44 px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+        className="w-full sm:w-44 px-3.5 h-11 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
       >
         <option value="">Semua Jurusan</option>
         {jurusans.map((j) => (
@@ -87,7 +87,7 @@ export function SiswaFilter({ kelases, jurusans }: SiswaFilterProps) {
         <button
           onClick={handleReset}
           aria-label="Reset Filter"
-          className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 rounded-xl transition-colors"
+          className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 h-11 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50 rounded-full transition-all active:scale-95"
         >
           <RotateCcw size={14} />
           Reset

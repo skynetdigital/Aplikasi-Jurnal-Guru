@@ -18,31 +18,42 @@ export default async function DashboardLayout({
   const permissions = await getUserPermissions(role);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-250">
+      {/* M3 Navigation Drawer */}
       <Sidebar permissions={permissions} />
-      <div className="flex-1 lg:ml-72 flex flex-col min-h-screen transition-all duration-300 pb-20 sm:pb-0">
-        {/* Desktop Header */}
-        <header className="hidden sm:flex h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 pl-16 pr-4 lg:px-6 items-center justify-between sticky top-0 z-30 transition-colors duration-300 print:hidden">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <span>Sistem Informasi Manajemen Sekolah</span>
+
+      {/* Main Content Area */}
+      <div className="flex-1 lg:ml-72 flex flex-col min-h-screen transition-all duration-200 pb-28 sm:pb-8">
+        
+        {/* Desktop Header (M3 Tonal App Bar) */}
+        <header className="hidden sm:flex h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 items-center justify-between sticky top-0 z-30 transition-colors print:hidden">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 tracking-tight">
+              Sistem Informasi Manajemen Sekolah (SIMAS)
+            </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <TimezoneHeaderBadge />
             <NotificationHeaderBell />
             <ThemeToggle />
           </div>
         </header>
 
-        {/* Mobile App Bar */}
+        {/* Mobile Top App Bar (M3 Mobile-First with Notifications & Dark Mode Toggle) */}
         <div className="block sm:hidden print:hidden">
-          <TopAppBar title="Sistem Informasi Manajemen Sekolah" showAvatar={false} />
+          <TopAppBar 
+            title="SIMAS" 
+            showAvatar={false} 
+          />
         </div>
 
-        <main className="flex-1 p-4 lg:p-8 w-full max-w-7xl mx-auto">
+        {/* Body Content Container (Mobile-first padding) */}
+        <main className="flex-1 px-3.5 py-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
           {children}
         </main>
       </div>
 
+      {/* Mobile M3 Navigation Bar with Quick Actions BottomSheet */}
       <BottomNavigation role={role} />
     </div>
   );

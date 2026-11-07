@@ -99,18 +99,18 @@ export function JadwalExcelActions() {
       <button
         onClick={() => fileInputRef.current?.click()}
         disabled={loading}
-        className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors shadow-sm text-sm font-medium flex disabled:opacity-70 disabled:cursor-not-allowed"
+        className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 h-11 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-xs text-xs sm:text-sm font-semibold flex disabled:opacity-70 disabled:cursor-not-allowed active:scale-95"
       >
         {loading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-        {loading ? "Memproses..." : "Import Jadwal"}
+        <span>{loading ? "Memproses..." : "Import Jadwal"}</span>
       </button>
 
       <button
         onClick={handleDownloadTemplate}
-        className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-600 rounded-xl hover:bg-blue-50 transition-colors shadow-sm text-sm font-medium flex"
+        className="flex-1 sm:flex-none items-center justify-center gap-2 px-4 h-11 bg-blue-50/80 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-900/50 text-blue-700 dark:text-blue-300 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-all shadow-xs text-xs sm:text-sm font-semibold flex active:scale-95"
       >
         <FileDown size={16} />
-        Template Jadwal
+        <span>Template Jadwal</span>
       </button>
     </div>
   );

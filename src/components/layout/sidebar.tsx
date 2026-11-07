@@ -9,17 +9,17 @@ import {
   Calendar, 
   Clock, 
   BookOpen, 
-  FileEdit,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-  UserCheck,
-  HeartHandshake,
-  Award,
-  AlertOctagon,
-  Bell,
-  Trophy
+  FileEdit, 
+  Settings, 
+  LogOut, 
+  Menu, 
+  X, 
+  UserCheck, 
+  HeartHandshake, 
+  Award, 
+  AlertOctagon, 
+  Bell, 
+  Trophy 
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -40,7 +40,7 @@ const getMenuItems = (role: string, perms: Record<string, Record<string, boolean
   if (perms?.jurnal?.read) items.push({ name: "Jurnal Guru", icon: BookOpen, href: "/dashboard/jurnal" });
   if (perms?.nilai?.read) items.push({ name: "Input Nilai", icon: FileEdit, href: "/dashboard/nilai" });
 
-  if (perms?.kbm?.read) { // Kesiswaan is basically KBM read
+  if (perms?.kbm?.read) {
     items.push({ name: "Kesiswaan", icon: Award, href: "/dashboard/kesiswaan" });
   }
 
@@ -74,38 +74,40 @@ export function Sidebar({ permissions = {} }: { permissions?: Record<string, Rec
 
   return (
     <>
-      {/* Mobile Menu Button (Only visible when sidebar is closed) */}
+      {/* Mobile Menu Button (Material Design 3 Rounded-Full Icon Button) */}
       {!isMobileOpen && (
-        <div className="lg:hidden fixed top-3 left-4 z-50 print:hidden">
+        <div className="lg:hidden fixed top-2 left-2 z-50 print:hidden">
           <button 
             onClick={() => setIsMobileOpen(true)}
-            className="p-2 bg-white border border-gray-200 rounded-lg shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 hover:bg-gray-50 transition-colors"
+            className="p-2.5 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-full shadow-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95"
+            aria-label="Buka Menu Samping"
           >
-            <Menu size={24} />
+            <Menu size={20} />
           </button>
         </div>
       )}
 
-      {/* Overlay for mobile */}
+      {/* Scrim Overlay for mobile (M3 Scrim) */}
       {isMobileOpen && (
         <div 
-          className="lg:hidden fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[60]"
+          className="lg:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[60] animate-in fade-in duration-200"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Material Design 3 Navigation Drawer */}
       <aside className={`
         fixed inset-y-0 left-0 z-[60] w-72 transition-transform duration-300 ease-in-out
-        bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-xl flex flex-col print:hidden
+        bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 shadow-xl lg:shadow-none flex flex-col print:hidden
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
         
-        {/* Brand */}
-        <div className="h-16 lg:h-20 flex items-center justify-between px-6 border-b border-gray-100 dark:border-slate-800">
-          <div className="flex items-center">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/20 overflow-hidden shrink-0">
+        {/* Brand / Header */}
+        <div className="h-16 lg:h-20 flex items-center justify-between px-5 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-blue-500/20 overflow-hidden shrink-0">
               {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img 
                   src={logoUrl} 
                   alt="Logo" 
@@ -116,23 +118,29 @@ export function Sidebar({ permissions = {} }: { permissions?: Record<string, Rec
                 "SM"
               )}
             </div>
-            <div className="ml-3 flex flex-col overflow-hidden">
-              <span className="font-bold text-gray-900 dark:text-white text-lg tracking-tight truncate">SIMAS</span>
-              <span className="text-[10px] font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider truncate">{session?.user?.role?.replace(/_/g, ' ')}</span>
+            <div className="ml-3 flex flex-col overflow-hidden min-w-0">
+              <span className="font-extrabold text-slate-900 dark:text-white text-base tracking-tight truncate">SIMAS</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+                {session?.user?.role?.replace(/_/g, ' ') || "SISTEM SEKOLAH"}
+              </span>
             </div>
           </div>
           <button 
             onClick={() => setIsMobileOpen(false)}
-            className="lg:hidden p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg focus:outline-none"
+            className="lg:hidden p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full focus:outline-none transition-colors active:scale-95"
+            aria-label="Tutup Menu"
           >
-            <X size={22} />
+            <X size={20} />
           </button>
         </div>
 
-        {/* Navigation */}
-        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-1 scrollbar-hide">
+        {/* Navigation List with M3 Pill Items */}
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5 scrollbar-thin">
+          <div className="px-3 pb-1 pt-0.5">
+            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Navigasi Utama</p>
+          </div>
           {menuItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+            const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname?.startsWith(item.href));
             const Icon = item.icon;
             
             return (
@@ -141,47 +149,51 @@ export function Sidebar({ permissions = {} }: { permissions?: Record<string, Rec
                 href={item.href}
                 onClick={() => setIsMobileOpen(false)}
                 className={`
-                  flex items-center px-4 py-3.5 rounded-xl text-sm font-medium transition-colors group
+                  flex items-center px-4 py-3 rounded-full text-sm font-semibold transition-all duration-200 group active:scale-[0.98] select-none
                   ${isActive 
-                    ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 shadow-xs border border-blue-100 dark:border-blue-900/50" 
-                    : "text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white border border-transparent"
+                    ? "bg-blue-100 text-blue-900 dark:bg-blue-600/30 dark:text-blue-200 shadow-xs" 
+                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white"
                   }
                 `}
               >
                 <Icon 
-                  size={20} 
-                  className={`mr-3.5 transition-colors 
-                    ${isActive ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-300"}
+                  size={19} 
+                  className={`mr-3.5 transition-colors shrink-0
+                    ${isActive ? "text-blue-700 dark:text-blue-300" : "text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300"}
                   `} 
                 />
-                {item.name}
+                <span className="truncate">{item.name}</span>
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Footer actions */}
-        <div className="p-4 border-t border-gray-100 dark:border-slate-800">
+        {/* Footer actions: User Pill & Logout */}
+        <div className="p-3.5 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
           <Link
             href="/dashboard/profil"
             onClick={() => setIsMobileOpen(false)}
-            className="flex items-center px-4 py-3 mb-4 rounded-xl bg-gray-50 dark:bg-slate-800 hover:bg-blue-50/60 dark:hover:bg-slate-700 border border-gray-100 dark:border-slate-700 transition-colors group cursor-pointer"
+            className="flex items-center px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50/60 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 transition-all group cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-full bg-blue-100 group-hover:bg-blue-200 flex items-center justify-center text-blue-700 font-bold transition-colors">
+            <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs shrink-0">
               {session?.user?.name?.charAt(0) || "U"}
             </div>
-            <div className="ml-3 overflow-hidden">
-              <p className="text-sm font-medium text-gray-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">{session?.user?.name}</p>
-              <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{session?.user?.username}</p>
+            <div className="ml-2.5 overflow-hidden min-w-0">
+              <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                {session?.user?.name || "Pengguna"}
+              </p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                {session?.user?.username || "@user"}
+              </p>
             </div>
           </Link>
           
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="flex items-center justify-center w-full px-4 py-2.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors duration-200"
+            className="flex items-center justify-center w-full px-4 py-2 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50 rounded-full transition-colors active:scale-95"
           >
-            <LogOut size={18} className="mr-2" />
-            Keluar
+            <LogOut size={15} className="mr-2" />
+            Keluar Akun
           </button>
         </div>
       </aside>

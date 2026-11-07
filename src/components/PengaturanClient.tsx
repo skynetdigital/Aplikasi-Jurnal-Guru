@@ -189,72 +189,72 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
         </div>
       )}
 
-      {/* Navigasi Tab Pengaturan */}
-      <div className="flex items-center gap-2 border-b border-gray-200 overflow-x-auto pb-1">
+      {/* Navigasi Tab Pengaturan (M3 Pill Chips) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none scrollbar-none">
         <button
           onClick={() => setActiveTab("identitas")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
             activeTab === "identitas"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
-          <Building size={16} />
+          <Building size={15} />
           Identitas & Kop Surat
         </button>
         <button
           onClick={() => setActiveTab("kelas")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
             activeTab === "kelas"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
-          <School size={16} />
+          <School size={15} />
           Master Kelas & Jurusan
         </button>
         <button
           onClick={() => setActiveTab("mapel")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
             activeTab === "mapel"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
-          <BookOpen size={16} />
+          <BookOpen size={15} />
           Master Mapel
         </button>
         <button
           onClick={() => setActiveTab("jam")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
             activeTab === "jam"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
-          <Clock size={16} />
+          <Clock size={15} />
           Jam Pelajaran
         </button>
         <button
           onClick={() => setActiveTab("ta")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
             activeTab === "ta"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
-          <Calendar size={16} />
+          <Calendar size={15} />
           Tahun Ajaran
         </button>
         <button
           onClick={() => setActiveTab("hakAkses")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
             activeTab === "hakAkses"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
-          <ShieldCheck size={16} />
+          <ShieldCheck size={15} />
           Hak Akses Modul
         </button>
       </div>

@@ -282,14 +282,14 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-slate-800 pb-2 print:hidden">
+      {/* Navigation Tabs (M3 Pill Tabs) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 print:hidden select-none">
         <button
           onClick={() => setActiveTab("jurnal")}
-          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 active:scale-95 ${
             activeTab === "jurnal"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
           <FileText size={16} />
@@ -298,16 +298,16 @@ export function BkClient({ konselingList, siswas, kelases = [], jurusans = [], r
 
         <button
           onClick={() => setActiveTab("redflag")}
-          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 active:scale-95 ${
             activeTab === "redflag"
-              ? "bg-rose-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+              ? "bg-rose-600 text-white shadow-md shadow-rose-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
           <ShieldAlert size={16} />
-          <span>Peta Siswa Red-Flag Presensi</span>
+          <span>Siswa Red-Flag</span>
           {redFlagList.length > 0 && (
-            <span className="bg-red-500 text-white py-0.5 px-2 rounded-full text-xs font-bold shadow-sm">
+            <span className="bg-rose-500 text-white py-0.5 px-2 rounded-full text-[10px] font-bold shadow-xs">
               {redFlagList.length}
             </span>
           )}

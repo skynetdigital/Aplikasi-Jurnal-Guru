@@ -9,8 +9,10 @@ export interface AvatarProps {
 
 export const Avatar: React.FC<AvatarProps> = ({ name, src, size = "md", className = "" }) => {
   const getInitials = (name: string) => {
+    if (!name) return "U";
     return name
       .split(" ")
+      .filter(Boolean)
       .slice(0, 2)
       .map((n) => n[0])
       .join("")
@@ -18,17 +20,17 @@ export const Avatar: React.FC<AvatarProps> = ({ name, src, size = "md", classNam
   };
 
   const sizes = {
-    sm: "w-8 h-8 text-xs",
-    md: "w-10 h-10 text-sm",
-    lg: "w-14 h-14 text-base",
+    sm: "w-8 h-8 text-xs font-bold",
+    md: "w-10 h-10 text-sm font-bold",
+    lg: "w-14 h-14 text-base font-bold",
   };
 
-  const baseStyles = "relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0";
-  const fallbackStyles = "bg-blue-100 text-blue-700 font-bold dark:bg-blue-900/50 dark:text-blue-300";
+  const baseStyles = "relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 shadow-xs";
+  const fallbackStyles = "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border border-blue-200 dark:border-blue-900";
 
   if (src) {
     return (
-      <div className={`${baseStyles} ${sizes[size]} bg-gray-100 ${className}`}>
+      <div className={`${baseStyles} ${sizes[size]} bg-slate-100 dark:bg-slate-800 ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={name} className="w-full h-full object-cover" />
       </div>

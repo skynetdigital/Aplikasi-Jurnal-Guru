@@ -561,26 +561,26 @@ export function JadwalClient({
         )}
       </div>
 
-      {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-slate-800 pb-2 print:hidden">
+      {/* Main Tabs Navigation (M3 Pill Tabs) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 print:hidden select-none">
         <button
           onClick={() => setMainTab("kbm")}
-          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 active:scale-95 ${
             mainTab === "kbm"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
           <BookOpen size={16} />
-          Jadwal Pelajaran
+          Jadwal Pelajaran (KBM)
         </button>
 
         <button
           onClick={() => setMainTab("piket")}
-          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 active:scale-95 ${
             mainTab === "piket"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
           }`}
         >
           <UserCheck size={16} />
@@ -593,13 +593,13 @@ export function JadwalClient({
         <div className="space-y-6">
           {/* Controls Header */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl w-full sm:w-auto">
+            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-full w-full sm:w-auto select-none">
               <button
                 onClick={() => setActiveTab("kelas")}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                className={`flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 ${
                   activeTab === "kelas"
-                    ? "bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm"
-                    : "text-gray-500 dark:text-slate-400 hover:text-gray-900"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
                 }`}
               >
                 <Users size={16} />
@@ -607,10 +607,10 @@ export function JadwalClient({
               </button>
               <button
                 onClick={() => setActiveTab("guru")}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                className={`flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 ${
                   activeTab === "guru"
-                    ? "bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm"
-                    : "text-gray-500 dark:text-slate-400 hover:text-gray-900"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
                 }`}
               >
                 <User size={16} />

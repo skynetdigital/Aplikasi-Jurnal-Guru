@@ -397,14 +397,14 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
         </div>
       </div>
 
-      <div className="flex space-x-2 p-1 bg-gray-100 dark:bg-slate-800 rounded-xl max-w-lg print:hidden">
+      <div className="flex space-x-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-full max-w-lg print:hidden overflow-x-auto select-none">
         <button
           onClick={() => setActiveTab("daftar")}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${
-            activeTab === "daftar" ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow" : "text-gray-500 hover:text-gray-700"
+          className={`flex-1 py-2 px-3 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap active:scale-95 ${
+            activeTab === "daftar" ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
-          Daftar Ekstrakurikuler
+          Daftar Ekstra
         </button>
         <button
           onClick={() => {
@@ -412,19 +412,19 @@ export default function EkstraClient({ initialEkstra, kelasList, tahunAjaranList
             setNilaiData([]);
             setFilterEkstra("");
           }}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${
-            activeTab === "nilai" ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow" : "text-gray-500 hover:text-gray-700"
+          className={`flex-1 py-2 px-3 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap active:scale-95 ${
+            activeTab === "nilai" ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
-          Input Nilai Siswa
+          Input Nilai
         </button>
         <button
           onClick={() => {
             setActiveTab("rekap");
             setRekapData([]);
           }}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${
-            activeTab === "rekap" ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow" : "text-gray-500 hover:text-gray-700"
+          className={`flex-1 py-2 px-3 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap active:scale-95 ${
+            activeTab === "rekap" ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           Rekap Nilai

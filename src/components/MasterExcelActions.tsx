@@ -105,18 +105,18 @@ export function MasterExcelActions({ type }: MasterExcelActionsProps) {
       <button
         onClick={() => fileInputRef.current?.click()}
         disabled={loading}
-        className="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
+        className="px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 active:scale-95"
       >
         {loading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-        {loading ? "Memproses..." : `Import ${type}`}
+        <span>{loading ? "Memproses..." : `Import ${type}`}</span>
       </button>
 
       <button
         onClick={handleDownloadTemplate}
-        className="px-3 py-1.5 bg-white border border-gray-200 text-blue-600 rounded-xl hover:bg-blue-50 transition-colors text-xs font-medium flex items-center gap-1.5"
+        className="px-3.5 py-2 bg-blue-50/80 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-900/50 text-blue-700 dark:text-blue-300 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-all text-xs font-semibold flex items-center gap-1.5 active:scale-95"
       >
         <FileDown size={14} />
-        Template {type}
+        <span>Template {type}</span>
       </button>
     </div>
   );

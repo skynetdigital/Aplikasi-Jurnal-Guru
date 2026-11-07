@@ -3,7 +3,7 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, User } from "lucide-react";
+import { Lock, User, Loader2, School } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,7 +30,7 @@ export default function LoginPage() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setError("Terjadi kesalahan sistem.");
     } finally {
       setIsLoading(false);
@@ -38,53 +38,58 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-slate-800 to-cyan-900 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative background shapes */}
-      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-white/20 rounded-full blur-3xl" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-white/20 rounded-full blur-3xl" />
+    <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+      {/* Decorative ambient background shapes */}
+      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-cyan-600/20 rounded-full blur-3xl pointer-events-none" />
       
-      <div className="w-full max-w-md relative z-10">
-        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl p-8 transition-all duration-300 hover:shadow-cyan-500/20 hover:border-white/30">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">SIMAS</h1>
-            <p className="text-white/70">Sistem Informasi Manajemen Sekolah</p>
+      <div className="w-full max-w-sm sm:max-w-md relative z-10 animate-in fade-in zoom-in-95 duration-300">
+        <div className="bg-white/10 dark:bg-slate-900/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-[28px] shadow-2xl p-6 sm:p-8 transition-all">
+          
+          {/* Header Brand */}
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
+              <School size={28} />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">SIMAS</h1>
+            <p className="text-blue-200/80 text-xs sm:text-sm mt-1">Sistem Informasi Manajemen Sekolah</p>
           </div>
 
           {error && (
-            <div className="bg-red-500/20 border border-red-500/50 text-white px-4 py-3 rounded-lg mb-6 text-sm backdrop-blur-sm animate-pulse">
+            <div className="bg-rose-500/20 border border-rose-500/40 text-rose-100 px-4 py-3 rounded-2xl mb-5 text-xs sm:text-sm backdrop-blur-md animate-in fade-in duration-200">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-1">
-              <label className="text-white/80 text-sm font-medium ml-1">Username</label>
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+            <div className="space-y-1.5">
+              <label className="text-blue-100/90 text-xs font-semibold ml-1">Username / NIP</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-white/50" />
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-blue-200/60">
+                  <User size={18} />
                 </div>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-3 border border-white/20 rounded-xl bg-white/5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-200"
-                  placeholder="Masukkan username"
+                  className="block w-full pl-10 pr-4 h-12 border border-white/20 dark:border-slate-700 rounded-2xl bg-white/10 dark:bg-slate-900/60 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-sm transition-all"
+                  placeholder="Masukkan username atau NIP"
                   required
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-white/80 text-sm font-medium ml-1">Password</label>
+            <div className="space-y-1.5">
+              <label className="text-blue-100/90 text-xs font-semibold ml-1">Password</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-white/50" />
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-blue-200/60">
+                  <Lock size={18} />
                 </div>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-3 border border-white/20 rounded-xl bg-white/5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-200"
+                  className="block w-full pl-10 pr-4 h-12 border border-white/20 dark:border-slate-700 rounded-2xl bg-white/10 dark:bg-slate-900/60 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-sm transition-all"
                   placeholder="Masukkan password"
                   required
                 />
@@ -94,17 +99,23 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg text-sm font-medium text-cyan-600 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed group relative overflow-hidden"
+              className="w-full flex items-center justify-center gap-2 h-12 px-5 rounded-full shadow-lg text-sm font-bold text-blue-900 bg-white hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mt-2 select-none"
             >
-              <span className="relative z-10">{isLoading ? "Memproses..." : "Masuk ke Dashboard"}</span>
-              <div className="absolute inset-0 h-full w-full bg-white/20 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+              {isLoading ? (
+                <>
+                  <Loader2 size={18} className="animate-spin text-blue-900" />
+                  <span>Memproses...</span>
+                </>
+              ) : (
+                <span>Masuk ke Dashboard</span>
+              )}
             </button>
           </form>
           
           <div className="mt-8 text-center">
-            <p className="text-white/50 text-xs">
+            <p className="text-white/40 text-[11px] leading-relaxed">
               &copy; {new Date().getFullYear()} Hak Cipta Dilindungi.<br />
-              Sistem Informasi Terpadu
+              Sistem Informasi Manajemen Sekolah
             </p>
           </div>
         </div>

@@ -5,18 +5,84 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+
+  /* Material Design 3 Dynamic Tokens (Light Mode) */
+  --md-surface: #fdfcff;
+  --md-surface-dim: #f1f5f9;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f8fafc;
+  --md-surface-container: #f1f5f9;
+  --md-surface-container-high: #e2e8f0;
+  --md-surface-container-highest: #cbd5e1;
+  --md-primary: #1d4ed8;
+  --md-primary-container: #dbeafe;
+  --md-on-primary-container: #1e40af;
+  --md-outline: #94a3b8;
+  --md-outline-variant: #e2e8f0;
 }
 
 .dark {
   --background: #0f172a;
   --foreground: #f8fafc;
+
+  /* Material Design 3 Dynamic Tokens (Dark Mode) */
+  --md-surface: #0f172a;
+  --md-surface-dim: #090d16;
+  --md-surface-container-lowest: #0c1222;
+  --md-surface-container-low: #111a2e;
+  --md-surface-container: #17233b;
+  --md-surface-container-high: #1e2d4a;
+  --md-surface-container-highest: #28395d;
+  --md-primary: #60a5fa;
+  --md-primary-container: #1e3a8a;
+  --md-on-primary-container: #bfdbfe;
+  --md-outline: #475569;
+  --md-outline-variant: #1e293b;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Material Design 3 Elevation Utility Classes */
+.m3-elevation-0 {
+  box-shadow: none;
+}
+
+.m3-elevation-1 {
+  box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.08);
+}
+
+.m3-elevation-2 {
+  box-shadow: 0 2px 6px 2px rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.08);
+}
+
+.m3-elevation-3 {
+  box-shadow: 0 4px 8px 3px rgba(0, 0, 0, 0.08), 0 1px 3px 0 rgba(0, 0, 0, 0.12);
+}
+
+.dark .m3-elevation-1 {
+  box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.dark .m3-elevation-2 {
+  box-shadow: 0 2px 6px 2px rgba(0, 0, 0, 0.35), 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.dark .m3-elevation-3 {
+  box-shadow: 0 4px 12px 3px rgba(0, 0, 0, 0.45), 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Touch-Friendly Mobile Targets */
+@media (max-width: 640px) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 /* Mobile Responsive Tables */

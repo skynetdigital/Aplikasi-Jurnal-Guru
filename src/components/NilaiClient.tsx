@@ -157,10 +157,10 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
         </div>
 
         {/* Tabel Input Matriks Nilai Siswa */}
-        <div className="pt-4 border-t border-gray-100 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
-              <Award size={18} className="text-blue-600" />
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-2">
+              <Award size={18} className="text-blue-600 dark:text-blue-400" />
               Matriks Skor Siswa ({filteredSiswas.length} Siswa)
             </h3>
 
@@ -168,7 +168,7 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
               <button
                 type="submit"
                 disabled={loading || filteredSiswas.length === 0}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors shadow-sm text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-all shadow-md shadow-blue-500/20 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 select-none"
               >
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Simpan Semua Nilai
