@@ -400,7 +400,7 @@ export function KesiswaanClient({
     : null;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500 w-full min-w-0 max-w-full overflow-hidden pb-12">
       {/* Hidden File Input for Excel Import Guru Piket */}
       <input
         type="file"
@@ -640,17 +640,17 @@ export function KesiswaanClient({
 
       {/* TAB 1: KEDISIPLINAN KELAS LEADERBOARD */}
       {activeTab === "kedisiplinan" && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-6 space-y-4 print:border-none print:shadow-none print:p-0 print:bg-transparent">
+        <div className="bg-white dark:bg-slate-900 rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 print:border-none print:shadow-none print:p-0 print:bg-transparent">
           <div className="print:hidden">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
               <div>
-                <h2 className="text-base font-bold text-gray-900 dark:text-white">Peringkat Kehadiran & Kedisiplinan Kelas</h2>
-                <p className="text-xs text-gray-500">Peringkat kelas berdasarkan persentase siswa hadir dan jumlah alpa.</p>
+                <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Peringkat Kehadiran & Kedisiplinan Kelas</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Peringkat kelas berdasarkan persentase siswa hadir dan jumlah alpa.</p>
               </div>
               {canManagePiket && (
                 <button
                   onClick={handleOpenCreatePiket}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition-all shadow-sm flex items-center gap-2"
+                  className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95 touch-target"
                 >
                   <Plus size={16} />
                   Tambah Jadwal Piket
@@ -659,9 +659,48 @@ export function KesiswaanClient({
             </div>
           </div>
 
-          <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:!text-black print:border-collapse print:border print:border-black">
-              <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
+          {/* Mobile Card View (sm:hidden) */}
+          <div className="sm:hidden space-y-3 print:hidden">
+            {classLeaderboard.map((item, idx) => (
+              <div key={item.kelasId} className="p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">
+                      #{idx + 1}
+                    </span>
+                    <div>
+                      <div className="font-bold text-sm text-slate-900 dark:text-white">{item.namaKelas}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Wali: {item.waliKelas}</div>
+                    </div>
+                  </div>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                    item.kehadiranPercent >= 95 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : item.kehadiranPercent >= 85 ? "bg-amber-100 text-amber-700" : "bg-rose-100 text-rose-700"
+                  }`}>
+                    {item.kehadiranPercent}%
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-200/50 dark:border-slate-800 text-center text-xs">
+                  <div className="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="text-[10px] text-slate-400">Total</div>
+                    <div className="font-bold text-slate-700 dark:text-slate-300">{item.totalSiswa}</div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="text-[10px] text-amber-500">Sakit/Izin</div>
+                    <div className="font-bold text-amber-600">{item.sakitIzinCount}</div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="text-[10px] text-rose-500">Alpa</div>
+                    <div className="font-bold text-rose-600">{item.alpaCount}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View (hidden sm:block) */}
+          <div className="hidden sm:block print:block overflow-x-auto print:overflow-visible">
+            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300 print:!text-black print:border-collapse print:border print:border-black">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
                 <tr>
                   <th className="px-5 py-3.5 print:border print:border-black">Peringkat</th>
                   <th className="px-5 py-3.5 print:border print:border-black">Nama Kelas</th>
@@ -672,10 +711,10 @@ export function KesiswaanClient({
                   <th className="px-5 py-3.5 text-center print:border print:border-black">Tingkat Kehadiran</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-none">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-none">
                 {classLeaderboard.map((item, idx) => (
-                  <tr key={item.kelasId} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
-                    <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black print:!text-black">#{idx + 1}</td>
+                  <tr key={item.kelasId} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors print:border-black print:bg-transparent">
+                    <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white print:border print:border-black print:!text-black">#{idx + 1}</td>
                     <td className="px-5 py-3.5 font-bold text-blue-600 dark:text-blue-400 print:border print:border-black print:!text-black">{item.namaKelas}</td>
                     <td className="px-5 py-3.5 font-medium print:border print:border-black print:!text-black">{item.waliKelas}</td>
                     <td className="px-5 py-3.5 text-center font-semibold print:border print:border-black print:!text-black">{item.totalSiswa} Siswa</td>
@@ -702,16 +741,16 @@ export function KesiswaanClient({
 
       {/* TAB 2: BUKU DISPENSASI KESISWAAN */}
       {activeTab === "dispensasi" && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-6 space-y-4 print:border-none print:shadow-none print:p-0 print:bg-transparent">
+        <div className="bg-white dark:bg-slate-900 rounded-[28px] border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 print:border-none print:shadow-none print:p-0 print:bg-transparent">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 print:hidden">
             <div>
-              <h2 className="text-base font-bold text-gray-900 dark:text-white">Buku Register Surat Dispensasi Kesiswaan</h2>
-              <p className="text-xs text-gray-500">Surat Izin Resmi Kesiswaan untuk Lomba, Ekstrakurikuler, dan Tugas Sekolah.</p>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Buku Register Surat Dispensasi Kesiswaan</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Surat Izin Resmi Kesiswaan untuk Lomba, Ekstrakurikuler, dan Tugas Sekolah.</p>
             </div>
             {(isCurrentUserGuruPiket || canManageDispensasi) && (
               <button
                 onClick={handleOpenCreate}
-                className="px-3.5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 text-xs font-semibold flex items-center gap-1.5"
+                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 touch-target"
               >
                 <Plus size={15} />
                 Tambah Dispensasi
@@ -719,9 +758,63 @@ export function KesiswaanClient({
             )}
           </div>
 
-          <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full text-left text-sm text-gray-600 dark:text-slate-300 print:!text-black print:border-collapse print:border print:border-black">
-              <thead className="bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
+          {/* Mobile Card View (sm:hidden) */}
+          <div className="sm:hidden space-y-3 print:hidden">
+            {dispensasiList.length === 0 ? (
+              <div className="p-8 text-center text-slate-400 text-xs">
+                Belum ada surat dispensasi yang diterbitkan.
+              </div>
+            ) : (
+              dispensasiList.map((item) => (
+                <div key={item.id} className="p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-blue-700 dark:text-blue-300 truncate">{item.noSurat}</span>
+                    <span className="text-[11px] font-medium text-slate-500 shrink-0">
+                      {new Date(item.tanggalMulai).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                    </span>
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">{item.namaKegiatan}</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {item.penyelenggara || "Penyelenggara Sekolah"} • {item.siswaList?.length || 0} Siswa
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/50 dark:border-slate-800">
+                    <button
+                      onClick={() => setPrintSuratItem(item)}
+                      className="px-3 py-1.5 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 rounded-full text-xs font-bold flex items-center gap-1 active:scale-95"
+                    >
+                      <Printer size={13} /> Cetak
+                    </button>
+                    {(isCurrentUserGuruPiket || canManageDispensasi) && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleOpenEdit(item)}
+                          className="p-2 text-slate-500 hover:text-blue-600 rounded-full active:scale-95"
+                          aria-label="Edit"
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          disabled={isDeleting}
+                          className="p-2 text-slate-500 hover:text-rose-600 rounded-full active:scale-95"
+                          aria-label="Hapus"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table View (hidden sm:block) */}
+          <div className="hidden sm:block print:block overflow-x-auto print:overflow-visible">
+            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300 print:!text-black print:border-collapse print:border print:border-black">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-xs uppercase font-semibold print:bg-transparent print:!text-black">
                 <tr>
                   <th className="px-5 py-3.5 print:border print:border-black">No Surat</th>
                   <th className="px-5 py-3.5 print:border print:border-black">Nama Kegiatan</th>
@@ -733,24 +826,24 @@ export function KesiswaanClient({
                   <th className="px-5 py-3.5 text-center print:hidden">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-800 print:divide-none">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-none">
                 {dispensasiList.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-8 text-center text-gray-400 print:border print:border-black print:!text-black">
+                    <td colSpan={8} className="px-6 py-8 text-center text-slate-400 print:border print:border-black print:!text-black">
                       Belum ada surat dispensasi yang diterbitkan.
                     </td>
                   </tr>
                 ) : (
                   dispensasiList.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50/50 transition-colors print:border-black print:bg-transparent">
+                    <tr key={item.id} className="hover:bg-slate-50/50 transition-colors print:border-black print:bg-transparent">
                       <td className="px-5 py-3.5 font-bold text-blue-700 dark:text-blue-300 print:border print:border-black print:!text-black">{item.noSurat}</td>
-                      <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white print:border print:border-black print:!text-black">{item.namaKegiatan}</td>
-                      <td className="px-5 py-3.5 text-xs font-semibold text-gray-700 dark:text-slate-300 print:border print:border-black print:!text-black">
+                      <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white print:border print:border-black print:!text-black">{item.namaKegiatan}</td>
+                      <td className="px-5 py-3.5 text-xs font-semibold text-slate-700 dark:text-slate-300 print:border print:border-black print:!text-black">
                         {item.guruPiket?.nama || "Guru Piket Terjadwal"}
                       </td>
                       <td className="px-5 py-3.5 text-xs print:border print:border-black">
-                        <div className="font-bold text-gray-900 dark:text-white print:!text-black">{item.penyetuju?.nama || item.wakaKesiswaan || "Waka Kesiswaan"}</div>
-                        <div className="text-gray-400 text-[11px] print:!text-black">{item.penyetujuJabatan || "Waka Kesiswaan"}</div>
+                        <div className="font-bold text-slate-900 dark:text-white print:!text-black">{item.penyetuju?.nama || item.wakaKesiswaan || "Waka Kesiswaan"}</div>
+                        <div className="text-slate-400 text-[11px] print:!text-black">{item.penyetujuJabatan || "Waka Kesiswaan"}</div>
                       </td>
                       <td className="px-5 py-3.5 text-xs font-medium print:border print:border-black print:!text-black">
                         {new Date(item.tanggalMulai).toLocaleDateString("id-ID")} s/d {new Date(item.tanggalSelesai).toLocaleDateString("id-ID")}
@@ -773,7 +866,7 @@ export function KesiswaanClient({
                             <>
                               <button
                                 onClick={() => handleOpenEdit(item)}
-                                className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
                                 title="Edit Surat Dispensasi"
                                 aria-label="Edit Surat Dispensasi"
                               >
@@ -782,7 +875,7 @@ export function KesiswaanClient({
                               <button
                                 onClick={() => handleDelete(item.id)}
                                 disabled={isDeleting}
-                                className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg transition-colors disabled:opacity-50"
+                                className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors disabled:opacity-50"
                                 title="Hapus Surat Dispensasi"
                                 aria-label="Hapus Surat Dispensasi"
                               >

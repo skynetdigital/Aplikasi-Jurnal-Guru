@@ -18,12 +18,12 @@ export default async function DashboardLayout({
   const permissions = await getUserPermissions(role);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-250">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-250">
       {/* M3 Navigation Drawer */}
       <Sidebar permissions={permissions} />
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:ml-72 flex flex-col min-h-screen transition-all duration-200 pb-28 sm:pb-8">
+      <div className="flex-1 min-w-0 max-w-full overflow-x-hidden lg:ml-72 flex flex-col min-h-screen transition-all duration-200 pb-28 sm:pb-8">
         
         {/* Desktop Header (M3 Tonal App Bar) */}
         <header className="hidden sm:flex h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 items-center justify-between sticky top-0 z-30 transition-colors print:hidden">
@@ -40,7 +40,7 @@ export default async function DashboardLayout({
         </header>
 
         {/* Mobile Top App Bar (M3 Mobile-First with Notifications & Dark Mode Toggle) */}
-        <div className="block sm:hidden print:hidden">
+        <div className="block sm:hidden print:hidden w-full max-w-full">
           <TopAppBar 
             title="SIMAS" 
             showAvatar={false} 
@@ -48,7 +48,7 @@ export default async function DashboardLayout({
         </div>
 
         {/* Body Content Container (Mobile-first padding) */}
-        <main className="flex-1 px-3.5 py-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto">
+        <main className="flex-1 min-w-0 max-w-full w-full px-3.5 py-4 sm:p-6 lg:p-8 mx-auto">
           {children}
         </main>
       </div>

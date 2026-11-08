@@ -174,7 +174,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 max-w-4xl">
+    <div className="space-y-6 animate-in fade-in duration-500 w-full min-w-0 max-w-4xl overflow-hidden pb-12">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Pengaturan & Master Data</h1>
@@ -261,9 +261,9 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
 
       {/* Tab 1: Identitas & Kop Surat */}
       {activeTab === "identitas" && (
-        <form onSubmit={handleSubmitIdentitas} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-6 pb-6 border-b border-gray-100">
-            <div className="w-20 h-20 rounded-2xl bg-blue-50 border-2 border-blue-100 flex items-center justify-center overflow-hidden relative">
+        <form onSubmit={handleSubmitIdentitas} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 pb-6 border-b border-gray-100">
+            <div className="w-20 h-20 shrink-0 rounded-2xl bg-blue-50 border-2 border-blue-100 flex items-center justify-center overflow-hidden relative">
               {form.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img 
@@ -279,9 +279,9 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
                 <Building size={32} className="text-blue-400" />
               )}
             </div>
-            <div className="flex-1 space-y-1">
-              <h3 className="text-base font-semibold text-gray-900">URL Logo Sekolah</h3>
-              <p className="text-xs text-gray-500">Masukkan link/URL gambar logo transparan untuk Kop Surat.</p>
+            <div className="flex-1 w-full space-y-1">
+              <h3 className="text-base font-semibold text-gray-900 text-center sm:text-left">URL Logo Sekolah</h3>
+              <p className="text-xs text-gray-500 text-center sm:text-left">Masukkan link/URL gambar logo transparan untuk Kop Surat.</p>
               <input
                 type="text"
                 placeholder="https://domain.com/logo.png atau Link Google Drive"
@@ -300,7 +300,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
                   
                   setForm({ ...form, logoUrl: url });
                 }}
-                className="w-full text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="w-full text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
           </div>
@@ -423,7 +423,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
       {activeTab === "kelas" && (
         <div className="space-y-6">
           {/* Form Tambah Jurusan */}
-          <form onSubmit={handleAddJurusan} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+          <form onSubmit={handleAddJurusan} className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h3 className="font-bold text-gray-900 text-base">Tambah Jurusan Baru</h3>
               <MasterExcelActions type="jurusan" />
@@ -452,7 +452,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
           </form>
 
           {/* Daftar Jurusan (Tepat di bawah Form Tambah Jurusan) */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
             <h3 className="font-bold text-gray-900 text-base">Daftar Jurusan Terdaftar ({jurusans.length})</h3>
             <div className="flex flex-wrap gap-2">
               {jurusans.length === 0 ? (
@@ -489,7 +489,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
           </div>
 
           {/* Form Tambah Kelas */}
-          <form onSubmit={handleAddKelas} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+          <form onSubmit={handleAddKelas} className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h3 className="font-bold text-gray-900 text-base">Tambah Kelas Baru</h3>
               <MasterExcelActions type="kelas" />
@@ -530,7 +530,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
           </form>
 
           {/* Daftar Kelas */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
             <h3 className="font-bold text-gray-900 text-base">Daftar Kelas Terdaftar ({kelases.length})</h3>
             <div className="flex flex-wrap gap-2">
               {kelases.length === 0 ? (
@@ -571,7 +571,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
       {/* Tab 3: Master Mapel */}
       {activeTab === "mapel" && (
         <div className="space-y-6">
-          <form onSubmit={handleAddMapel} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+          <form onSubmit={handleAddMapel} className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h3 className="font-bold text-gray-900 text-base">Tambah Mata Pelajaran Baru</h3>
               <MasterExcelActions type="mapel" />
@@ -599,7 +599,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
             </button>
           </form>
 
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
             <h3 className="font-bold text-gray-900 text-base">Daftar Mata Pelajaran ({mapels.length})</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {mapels.map((m) => (
@@ -661,7 +661,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
                 formEl.reset();
               }
             }}
-            className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4"
+            className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4"
           >
             <h3 className="font-bold text-gray-900 text-base">Tambah Tahun Ajaran Baru</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -687,7 +687,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
           </form>
 
           {/* Daftar Tahun Ajaran */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <h3 className="font-bold text-gray-900 text-base">Daftar Tahun Ajaran</h3>
             <div className="space-y-3">
               {tahunAjarans.map((ta) => (
@@ -748,7 +748,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
       {activeTab === "jam" && (
         <div className="space-y-6">
           {/* Form Tambah Jam Pelajaran */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
               <Clock size={18} className="text-blue-600" />
               Tambah Jam Pelajaran
@@ -832,7 +832,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
           </div>
 
           {/* Daftar Jam Pelajaran */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-base">Atur Master Jam Pelajaran Sekolah</h3>
@@ -967,7 +967,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
 
       {/* Tab 6: Matriks Hak Akses Modul (Admin Dynamic RBAC Config) */}
       {activeTab === "hakAkses" && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-gray-100">
             <div>
               <div className="flex items-center gap-2">
@@ -979,11 +979,11 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={handleResetHakAkses}
-                className="px-3.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                className="flex-1 sm:flex-none justify-center px-3.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
                 title="Reset ke Preset Default Sekolah"
               >
                 <RotateCcw size={14} />
@@ -994,7 +994,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
                 type="button"
                 onClick={() => handleSaveHakAksesRole(selectedRole)}
                 disabled={loading}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-2 transition-all disabled:opacity-50"
+                className="flex-1 sm:flex-none justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-2 transition-all disabled:opacity-50"
               >
                 {loading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                 Simpan Role {selectedRole}
@@ -1033,7 +1033,7 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
 
           {/* Dynamic Permissions Table for Selected Role */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span className="text-sm font-bold text-blue-950">
                 Pengaturan Hak Akses untuk Role: <span className="text-blue-600 uppercase font-black">{selectedRole}</span>
               </span>
@@ -1042,7 +1042,122 @@ export function PengaturanClient({ pengaturan, kelases, jurusans, mapels, tahunA
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-gray-100">
+            {/* Mobile Card List for Hak Akses (md:hidden) */}
+            <div className="md:hidden space-y-3">
+              {[
+                {
+                  id: "kbm",
+                  nama: "Jadwal Pelajaran",
+                  desc: "Melihat & mengelola jadwal pelajaran per kelas/guru",
+                  specialKey: "import",
+                  specialLabel: "Import Excel",
+                },
+                {
+                  id: "piket",
+                  nama: "Jadwal Guru Piket",
+                  desc: "Melihat jadwal piket & terbitkan surat dispensasi",
+                  specialKey: "dispensasi",
+                  specialLabel: "Terbitkan Dispensasi",
+                },
+                {
+                  id: "bk",
+                  nama: "Bimbingan Konseling (BK)",
+                  desc: "Kelola jurnal konseling, SP, & panggilan ortu",
+                  specialKey: "panggilanOrtu",
+                  specialLabel: "Surat Ortu",
+                },
+                {
+                  id: "pelanggaran",
+                  nama: "Catatan Pelanggaran Siswa",
+                  desc: "Lapor pelanggaran, kelola poin & status SP",
+                  specialKey: "report",
+                  specialLabel: "Lapor Pelanggaran",
+                },
+                {
+                  id: "absensi",
+                  nama: "Absensi Siswa Harian",
+                  desc: "Input presensi Hadir, Sakit, Izin, Alpa per Jam",
+                  writeOnly: true,
+                  writeLabel: "Input & Edit Absensi",
+                },
+                {
+                  id: "jurnal",
+                  nama: "Jurnal Mengajar Guru",
+                  desc: "Mengisi jurnal KBM harian & materi pelajaran",
+                  writeOnly: true,
+                  writeLabel: "Input & Edit Jurnal",
+                },
+                {
+                  id: "nilai",
+                  nama: "Input Nilai Siswa",
+                  desc: "Input nilai harian, tugas, PTS, & PAS siswa",
+                  writeOnly: true,
+                  writeLabel: "Input & Edit Nilai",
+                },
+                {
+                  id: "ekstra",
+                  nama: "Ekstrakurikuler",
+                  desc: "Melihat, kelola ekstra, dan input nilai ekstra",
+                  specialKey: "nilai",
+                  specialLabel: "Input Nilai Ekstra",
+                },
+              ].map((mod) => (
+                <div key={mod.id} className="p-3.5 rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-3">
+                  <div>
+                    <h4 className="font-bold text-sm text-gray-900 dark:text-white">{mod.nama}</h4>
+                    <p className="text-xs text-gray-500 mt-0.5">{mod.desc}</p>
+                  </div>
+                  <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-slate-800">
+                    <label className="flex items-center justify-between p-2 rounded-xl bg-gray-50 dark:bg-slate-800/60 cursor-pointer">
+                      <span className="text-xs font-medium text-gray-700 dark:text-slate-300">Lihat Data (Read)</span>
+                      <input
+                        type="checkbox"
+                        checked={matrix[selectedRole]?.[mod.id]?.read ?? true}
+                        onChange={() => handleTogglePermission(selectedRole, mod.id, "read")}
+                        className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                      />
+                    </label>
+
+                    {!mod.writeOnly ? (
+                      <label className="flex items-center justify-between p-2 rounded-xl bg-gray-50 dark:bg-slate-800/60 cursor-pointer">
+                        <span className="text-xs font-medium text-gray-700 dark:text-slate-300">Kelola / Edit / Hapus</span>
+                        <input
+                          type="checkbox"
+                          checked={matrix[selectedRole]?.[mod.id]?.manage ?? false}
+                          onChange={() => handleTogglePermission(selectedRole, mod.id, "manage")}
+                          className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </label>
+                    ) : (
+                      <label className="flex items-center justify-between p-2 rounded-xl bg-gray-50 dark:bg-slate-800/60 cursor-pointer">
+                        <span className="text-xs font-medium text-gray-700 dark:text-slate-300">{mod.writeLabel}</span>
+                        <input
+                          type="checkbox"
+                          checked={matrix[selectedRole]?.[mod.id]?.write ?? true}
+                          onChange={() => handleTogglePermission(selectedRole, mod.id, "write")}
+                          className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </label>
+                    )}
+
+                    {mod.specialKey && (
+                      <label className="flex items-center justify-between p-2 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 cursor-pointer">
+                        <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">{mod.specialLabel}</span>
+                        <input
+                          type="checkbox"
+                          checked={matrix[selectedRole]?.[mod.id]?.[mod.specialKey] ?? false}
+                          onChange={() => handleTogglePermission(selectedRole, mod.id, mod.specialKey)}
+                          className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </label>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (hidden md:block) */}
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-left text-sm text-gray-600">
                 <thead className="bg-gray-50 text-gray-700 text-xs uppercase font-semibold">
                   <tr>

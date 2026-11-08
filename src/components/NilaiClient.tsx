@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Save, Loader2, CheckCircle2, Award, FileEdit } from "lucide-react";
 import { saveNilaiBulk } from "@/app/actions/nilai";
-
 import { NilaiExcelActions } from "@/components/NilaiExcelActions";
 import { toast } from "sonner";
 
@@ -74,35 +73,37 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500 w-full min-w-0 max-w-full overflow-hidden pb-12">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Input Nilai Siswa</h1>
-          <p className="text-gray-500 text-sm mt-1">Input nilai Harian, UTS, UAS, dan Custom Penilaian per Kelas & Mapel.</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Input Nilai Siswa</h1>
+          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">Input nilai Harian, UTS, UAS, dan Custom Penilaian per Kelas & Mapel.</p>
         </div>
-        <NilaiExcelActions
-          currentKelasName={currentKelasObj?.nama}
-          currentMapelName={currentMapelObj?.nama}
-          studentsInKelas={filteredSiswas}
-        />
+        <div className="w-full sm:w-auto">
+          <NilaiExcelActions
+            currentKelasName={currentKelasObj?.nama}
+            currentMapelName={currentMapelObj?.nama}
+            studentsInKelas={filteredSiswas}
+          />
+        </div>
       </div>
 
       {message && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-3 animate-in slide-in-from-top">
-          <CheckCircle2 size={20} />
+        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-2xl flex items-center gap-3 animate-in slide-in-from-top">
+          <CheckCircle2 size={20} className="shrink-0" />
           <span className="text-sm font-medium">{message}</span>
         </div>
       )}
 
       {/* Form Opsi Input Nilai */}
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-[24px] border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5 w-full min-w-0 max-w-full overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Pilih Kelas</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Kelas</label>
             <select
               value={selectedKelas}
               onChange={(e) => setSelectedKelas(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">-- Pilih Kelas --</option>
               {kelases.map((k) => (
@@ -114,11 +115,11 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Pilih Mapel</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Mapel</label>
             <select
               value={selectedMapel}
               onChange={(e) => setSelectedMapel(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">-- Pilih Mapel --</option>
               {mapels.map((m) => (
@@ -130,11 +131,11 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Kategori Nilai</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kategori Nilai</label>
             <select
               value={tipe}
               onChange={(e: any) => setTipe(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="HARIAN">Nilai Harian (UH / Tugas)</option>
               <option value="UTS">Nilai Tengah Semester (UTS)</option>
@@ -144,19 +145,19 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Nama Penilaian</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Penilaian</label>
             <input
               type="text"
               required
               value={namaPenilaian}
               onChange={(e) => setNamaPenilaian(e.target.value)}
-              placeholder="Misal: UH 1, UTS Genap, Praktikum 2..."
-              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              placeholder="Misal: UH 1, UTS Genap..."
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
         </div>
 
-        {/* Tabel Input Matriks Nilai Siswa */}
+        {/* Input Matriks Nilai Siswa */}
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-2">
@@ -168,7 +169,7 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
               <button
                 type="submit"
                 disabled={loading || filteredSiswas.length === 0}
-                className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-all shadow-md shadow-blue-500/20 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 select-none"
+                className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-all shadow-md shadow-blue-500/20 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 touch-target select-none"
               >
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Simpan Semua Nilai
@@ -176,9 +177,53 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
             )}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600">
-              <thead className="bg-gray-50 text-gray-700 text-xs uppercase font-semibold">
+          {/* Mobile Card View (sm:hidden) */}
+          <div className="sm:hidden space-y-3">
+            {filteredSiswas.length === 0 ? (
+              <div className="p-8 text-center text-slate-400 text-xs">
+                Pilih kelas untuk menginput skor nilai siswa
+              </div>
+            ) : (
+              filteredSiswas.map((siswa, idx) => (
+                <div
+                  key={siswa.id}
+                  className="p-3.5 bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    <div className="truncate">
+                      <div className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                        {siswa.nama}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        NISN: {siswa.nisn || "-"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      step="0.1"
+                      placeholder="0"
+                      value={scores[siswa.id] !== undefined ? scores[siswa.id] : ""}
+                      onChange={(e) => handleScoreChange(siswa.id, e.target.value)}
+                      className="w-20 text-center py-2 px-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-blue-700 dark:text-blue-300 text-base focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table View (hidden sm:block) */}
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-xs uppercase font-semibold">
                 <tr>
                   <th className="px-4 py-3">No</th>
                   <th className="px-4 py-3">NISN</th>
@@ -186,19 +231,19 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
                   <th className="px-4 py-3 text-center">Skor Nilai (0 - 100)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredSiswas.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
+                    <td colSpan={4} className="px-6 py-8 text-center text-slate-400">
                       Pilih kelas untuk menginput skor nilai siswa
                     </td>
                   </tr>
                 ) : (
                   filteredSiswas.map((siswa, idx) => (
-                    <tr key={siswa.id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-4 py-3 font-medium text-gray-900">{idx + 1}</td>
-                      <td className="px-4 py-3">{siswa.nisn}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{siswa.nama}</td>
+                    <tr key={siswa.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{idx + 1}</td>
+                      <td className="px-4 py-3">{siswa.nisn || "-"}</td>
+                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{siswa.nama}</td>
                       <td className="px-4 py-3 text-center">
                         <input
                           type="number"
@@ -208,7 +253,7 @@ export function NilaiClient({ kelases, mapels, siswas, nilais, canWriteNilai = f
                           placeholder="0"
                           value={scores[siswa.id] !== undefined ? scores[siswa.id] : ""}
                           onChange={(e) => handleScoreChange(siswa.id, e.target.value)}
-                          className="w-28 text-center px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl font-bold text-blue-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                          className="w-28 text-center px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-blue-700 dark:text-blue-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                         />
                       </td>
                     </tr>
