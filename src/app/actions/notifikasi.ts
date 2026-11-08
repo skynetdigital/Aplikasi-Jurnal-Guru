@@ -102,6 +102,8 @@ export async function markAllNotifikasiAsRead(userId: string) {
         },
       },
       select: { id: true, readBy: true },
+      take: 50,
+      orderBy: { createdAt: "desc" },
     });
 
     // Batch update menggunakan updateMany-compatible approach

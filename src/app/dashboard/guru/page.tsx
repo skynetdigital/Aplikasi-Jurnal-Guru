@@ -40,7 +40,15 @@ export default async function GuruPage({
       ],
     },
     include: {
-      user: true,
+      user: {
+        select: {
+          id: true,
+          username: true,
+          name: true,
+          role: true,
+          mustChangePassword: true,
+        },
+      },
       jadwal: {
         include: {
           mapel: true,

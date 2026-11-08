@@ -1,13 +1,13 @@
 "use server";
 
-import { requireAuth } from "@/lib/auth-guard";
+import { requireRole } from "@/lib/auth-guard";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 export async function createJadwal(formData: FormData) {
   try {
-    await requireAuth();
+    await requireRole("kbm", "manage");
     const hari = formData.get("hari") as string;
     const jamMulai = formData.get("jamMulai") as string;
     const jamSelesai = formData.get("jamSelesai") as string;
@@ -84,7 +84,7 @@ export async function createJadwal(formData: FormData) {
 
 export async function updateJadwal(id: string, formData: FormData) {
   try {
-    await requireAuth();
+    await requireRole("kbm", "manage");
     const hari = formData.get("hari") as string;
     const jamMulai = formData.get("jamMulai") as string;
     const jamSelesai = formData.get("jamSelesai") as string;
@@ -163,7 +163,7 @@ export async function updateJadwal(id: string, formData: FormData) {
 
 export async function deleteJadwal(id: string) {
   try {
-    await requireAuth();
+    await requireRole("kbm", "manage");
     await prisma.jadwal.delete({ where: { id } });
     revalidatePath("/dashboard/jadwal");
     return { success: true };
@@ -177,7 +177,7 @@ export async function deleteJadwal(id: string) {
 
 export async function importJadwals(data: any[]) {
   try {
-    await requireAuth();
+    await requireRole("kbm", "import");
     let successCount = 0;
     const errors: string[] = [];
 

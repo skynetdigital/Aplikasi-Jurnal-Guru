@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAuth } from "@/lib/auth-guard";
+import { requireRole } from "@/lib/auth-guard";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -21,7 +21,7 @@ export async function createDispensasiKesiswaan(data: {
   siswaIds: string[];
 }) {
   try {
-    await requireAuth();
+    await requireRole("piket", "dispensasi");
     await prisma.dispensasiKesiswaan.create({
       data: {
         noSurat: data.noSurat,
@@ -53,7 +53,7 @@ export async function createDispensasiKesiswaan(data: {
 
 export async function deleteDispensasiKesiswaan(id: string) {
   try {
-    await requireAuth();
+    await requireRole("piket", "dispensasi");
     await prisma.dispensasiKesiswaan.delete({ where: { id } });
     revalidatePath("/dashboard/kesiswaan");
     revalidatePath("/dashboard/jadwal");
@@ -85,7 +85,7 @@ export async function updateDispensasiKesiswaan(
   }
 ) {
   try {
-    await requireAuth();
+    await requireRole("piket", "dispensasi");
     await prisma.dispensasiKesiswaan.update({
       where: { id },
       data: {

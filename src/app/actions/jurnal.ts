@@ -17,7 +17,7 @@ export async function createJurnal(data: {
   catatan?: string;
 }) {
   try {
-    await requireRole("jurnal", "write");
+    const session = await requireRole("jurnal", "write");
     let ta = await prisma.tahunAjaran.findFirst({ where: { isActive: true } });
     if (!ta) {
       ta = await prisma.tahunAjaran.create({
@@ -27,12 +27,24 @@ export async function createJurnal(data: {
 
     const tgl = new Date(data.tanggal);
 
+    // Proteksi Identity Spoofing: Guru biasa hanya boleh mengisi atas nama dirinya sendiri
+    let effectiveGuruId = data.guruId;
+    const canSupervise = ["ADMIN", "KEPALA_SEKOLAH", "WAKA_KURIKULUM", "WAKIL_KEPALA_SEKOLAH"].includes(session.user.role as string);
+    if (!canSupervise) {
+      const loggedInGuru = await prisma.guru.findUnique({
+        where: { userId: session.user.id },
+      });
+      if (loggedInGuru) {
+        effectiveGuruId = loggedInGuru.id;
+      }
+    }
+
     await prisma.jurnal.create({
       data: {
         tanggal: tgl,
         kelasId: data.kelasId,
         mapelId: data.mapelId,
-        guruId: data.guruId,
+        guruId: effectiveGuruId,
         statusPembelajaran: data.statusPembelajaran,
         jamMulai: data.jamMulai,
         jamSelesai: data.jamSelesai,

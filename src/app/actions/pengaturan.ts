@@ -115,11 +115,13 @@ export async function createKelas(nama: string, tingkat: number, jurusanId: stri
 export async function createTahunAjaran(nama: string, semester: number, isActive: boolean) {
   try {
     await requireRole("kbm", "manage");
-    if (isActive) {
-      await prisma.tahunAjaran.updateMany({ data: { isActive: false } });
-    }
-    await prisma.tahunAjaran.create({
-      data: { nama, semester, isActive },
+    await prisma.$transaction(async (tx) => {
+      if (isActive) {
+        await tx.tahunAjaran.updateMany({ data: { isActive: false } });
+      }
+      await tx.tahunAjaran.create({
+        data: { nama, semester, isActive },
+      });
     });
     revalidatePath("/dashboard/pengaturan");
     return { success: true };
@@ -323,12 +325,14 @@ export async function updateKelas(id: string, nama: string, tingkat: number, jur
 export async function updateTahunAjaran(id: string, nama: string, semester: number, isActive: boolean) {
   try {
     await requireRole("kbm", "manage");
-    if (isActive) {
-      await prisma.tahunAjaran.updateMany({ data: { isActive: false } });
-    }
-    await prisma.tahunAjaran.update({
-      where: { id },
-      data: { nama, semester, isActive },
+    await prisma.$transaction(async (tx) => {
+      if (isActive) {
+        await tx.tahunAjaran.updateMany({ data: { isActive: false } });
+      }
+      await tx.tahunAjaran.update({
+        where: { id },
+        data: { nama, semester, isActive },
+      });
     });
     revalidatePath("/dashboard/pengaturan");
     return { success: true };

@@ -14,7 +14,17 @@ export async function createPelanggaran(data: {
   pelaporId?: string;
 }) {
   try {
-    await requireRole("pelanggaran", "report");
+    const session = await requireRole("pelanggaran", "report");
+    
+    // Verifikasi identitas pelapor dari sesi aktif untuk mencegah identity spoofing
+    let effectivePelaporId = data.pelaporId || null;
+    const loggedInGuru = await prisma.guru.findUnique({
+      where: { userId: session.user.id },
+    });
+    if (loggedInGuru) {
+      effectivePelaporId = loggedInGuru.id;
+    }
+
     await prisma.pelanggaranSiswa.create({
       data: {
         siswaId: data.siswaId,
@@ -22,7 +32,7 @@ export async function createPelanggaran(data: {
         namaPelanggaran: data.namaPelanggaran,
         poin: Number(data.poin) || 5,
         keterangan: data.keterangan || null,
-        pelaporId: data.pelaporId || null,
+        pelaporId: effectivePelaporId,
         status: "Dilaporkan",
       },
     });

@@ -9,7 +9,7 @@ import bcrypt from "bcryptjs";
 
 export async function createGuru(formData: FormData) {
   try {
-    await requireRole("kbm", "manage"); // Hanya Admin/KS/Waka Kurikulum
+    const session = await requireRole("kbm", "manage"); // Hanya Admin/KS/Waka Kurikulum
     const nama = formData.get("nama") as string;
     const nip = formData.get("nip") as string;
     const roleInput = (formData.get("role") as string) || "GURU_MAPEL";
@@ -17,6 +17,11 @@ export async function createGuru(formData: FormData) {
 
     if (!nama || !nip) {
       return { error: "Nama dan NIP/NIY wajib diisi!" };
+    }
+
+    // Proteksi Privilege Escalation: Hanya ADMIN yang boleh menetapkan role ADMIN
+    if (roleInput === "ADMIN" && session.user.role !== "ADMIN") {
+      return { error: "Akses ditolak! Hanya Administrator yang berhak menetapkan role ADMIN." };
     }
 
     const exists = await prisma.guru.findUnique({
@@ -73,7 +78,7 @@ export async function createGuru(formData: FormData) {
 
 export async function updateGuru(id: string, formData: FormData) {
   try {
-    await requireRole("kbm", "manage");
+    const session = await requireRole("kbm", "manage");
     const nama = formData.get("nama") as string;
     const nip = formData.get("nip") as string;
     const roleInput = formData.get("role") as string;
@@ -89,6 +94,16 @@ export async function updateGuru(id: string, formData: FormData) {
     });
 
     if (!currentGuru) return { error: "Data guru tidak ditemukan!" };
+
+    // Proteksi Privilege Escalation: Hanya ADMIN yang boleh menetapkan role ADMIN
+    if (roleInput === "ADMIN" && session.user.role !== "ADMIN") {
+      return { error: "Akses ditolak! Hanya Administrator yang berhak menetapkan role ADMIN." };
+    }
+
+    // Proteksi Akun ADMIN: Non-admin dilarang mengubah akun Administrator
+    if (currentGuru.user?.role === "ADMIN" && session.user.role !== "ADMIN") {
+      return { error: "Akses ditolak! Akun Administrator hanya dapat diubah oleh sesama Administrator." };
+    }
 
     // Cek apakah NIP baru sudah dipakai guru lain
     if (nip !== currentGuru.nip) {
@@ -151,9 +166,14 @@ export async function updateGuru(id: string, formData: FormData) {
 
 export async function deleteGuru(id: string) {
   try {
-    await requireRole("kbm", "manage");
-    const guru = await prisma.guru.findUnique({ where: { id } });
+    const session = await requireRole("kbm", "manage");
+    const guru = await prisma.guru.findUnique({ where: { id }, include: { user: true } });
     if (!guru) return { error: "Guru tidak ditemukan." };
+
+    // Proteksi Akun ADMIN: Non-admin dilarang menghapus akun Administrator
+    if (guru.user?.role === "ADMIN" && session.user.role !== "ADMIN") {
+      return { error: "Akses ditolak! Akun Administrator tidak dapat dihapus oleh non-admin." };
+    }
 
     await prisma.$transaction(async (tx) => {
       await tx.guru.delete({

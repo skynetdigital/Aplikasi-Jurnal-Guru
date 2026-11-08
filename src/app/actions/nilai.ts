@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAuth } from "@/lib/auth-guard";
+import { requireRole } from "@/lib/auth-guard";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -12,22 +12,32 @@ export async function saveNilaiBulk(data: {
   detail: { siswaId: string; score: number }[];
 }) {
   try {
-    await requireAuth();
+    await requireRole("nilai", "write");
     const ta = await prisma.tahunAjaran.findFirst({ where: { isActive: true } });
     if (!ta) return { error: "Tidak ada Tahun Ajaran aktif!" };
 
+    // Validasi range score 0 - 100
     for (const d of data.detail) {
-      await prisma.nilai.create({
-        data: {
-          siswaId: d.siswaId,
-          mapelId: data.mapelId,
-          tipe: data.tipe,
-          namaPenilaian: data.namaPenilaian || data.tipe,
-          score: d.score,
-          tahunAjaranId: ta.id,
-        },
-      });
+      if (typeof d.score !== "number" || isNaN(d.score) || d.score < 0 || d.score > 100) {
+        return { error: "Nilai tidak valid! Skor harus berupa angka antara 0 sampai 100." };
+      }
     }
+
+    // Atomic transaction: simpan semua nilai bersamaan
+    await prisma.$transaction(
+      data.detail.map((d) =>
+        prisma.nilai.create({
+          data: {
+            siswaId: d.siswaId,
+            mapelId: data.mapelId,
+            tipe: data.tipe,
+            namaPenilaian: data.namaPenilaian || data.tipe,
+            score: d.score,
+            tahunAjaranId: ta.id,
+          },
+        })
+      )
+    );
 
     revalidatePath("/dashboard/nilai");
     return { success: true };
@@ -41,7 +51,7 @@ export async function saveNilaiBulk(data: {
 
 export async function importNilai(data: any[]) {
   try {
-    await requireAuth();
+    await requireRole("nilai", "write");
     let successCount = 0;
     const errors: string[] = [];
 
@@ -59,6 +69,12 @@ export async function importNilai(data: any[]) {
         const mapelQuery = String(item.mapel || item.kode_mapel || "").trim();
         const scoreNum = parseFloat(String(item.nilai || item.skor || 0));
 
+        // Validasi batasan skor 0 - 100
+        if (isNaN(scoreNum) || scoreNum < 0 || scoreNum > 100) {
+          errors.push(`Row '${namaQuery || nisnQuery}': Skor '${item.nilai}' tidak valid! Harus berupa angka 0 - 100.`);
+          continue;
+        }
+
         // Resolusi Siswa
         const siswaObj = await prisma.siswa.findFirst({
           where: {
@@ -74,7 +90,7 @@ export async function importNilai(data: any[]) {
           continue;
         }
 
-        // Resolusi Mapel
+        // Resolusi Mapel (Wajib spesifik, dilarang fallback sembarangan yang memicu korupsi data)
         let mapelId = "";
         if (mapelQuery) {
           const mapelObj = await prisma.mapel.findFirst({
@@ -88,14 +104,8 @@ export async function importNilai(data: any[]) {
           if (mapelObj) mapelId = mapelObj.id;
         }
 
-        // Jika mapel tak diisi di row, ambil mapel pertama di DB
         if (!mapelId) {
-          const firstMapel = await prisma.mapel.findFirst();
-          if (firstMapel) mapelId = firstMapel.id;
-        }
-
-        if (!mapelId) {
-          errors.push(`Row '${namaQuery}': Mata pelajaran tidak valid!`);
+          errors.push(`Row '${namaQuery}': Mata pelajaran '${mapelQuery || "Kosong"}' tidak ditemukan dalam database!`);
           continue;
         }
 
@@ -109,7 +119,7 @@ export async function importNilai(data: any[]) {
             mapelId,
             tipe: validTipe,
             namaPenilaian,
-            score: isNaN(scoreNum) ? 0 : scoreNum,
+            score: scoreNum,
             tahunAjaranId: ta.id,
           },
         });

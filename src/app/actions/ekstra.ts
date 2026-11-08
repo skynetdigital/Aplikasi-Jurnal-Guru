@@ -23,40 +23,74 @@ export async function createEkstrakurikuler(
   data: { kode: string; nama: string; kategori?: string; deskripsi?: string },
   pembinaData?: { isInternal: boolean; guruId?: string; namaEksternal?: string; noTelp?: string }
 ) {
-  await requireRole("ekstra", "manage");
-  
-  if (pembinaData) {
-    return await prisma.$transaction(async (tx) => {
-      const ekstra = await tx.ekstrakurikuler.create({ data });
-      await tx.pembinaEkstrakurikuler.create({
-        data: {
-          ekstrakurikulerId: ekstra.id,
-          isInternal: pembinaData.isInternal,
-          guruId: pembinaData.isInternal ? (pembinaData.guruId || null) : null,
-          namaEksternal: !pembinaData.isInternal ? (pembinaData.namaEksternal || null) : null,
-          noTelp: pembinaData.noTelp || null
-        }
+  try {
+    await requireRole("ekstra", "manage");
+    const existing = await prisma.ekstrakurikuler.findUnique({ where: { kode: data.kode.trim().toUpperCase() } });
+    if (existing) {
+      throw new Error(`Kode ekstrakurikuler '${data.kode}' sudah digunakan!`);
+    }
+    
+    const formattedData = {
+      ...data,
+      kode: data.kode.trim().toUpperCase(),
+      nama: data.nama.trim(),
+    };
+
+    if (pembinaData) {
+      return await prisma.$transaction(async (tx) => {
+        const ekstra = await tx.ekstrakurikuler.create({ data: formattedData });
+        await tx.pembinaEkstrakurikuler.create({
+          data: {
+            ekstrakurikulerId: ekstra.id,
+            isInternal: pembinaData.isInternal,
+            guruId: pembinaData.isInternal ? (pembinaData.guruId || null) : null,
+            namaEksternal: !pembinaData.isInternal ? (pembinaData.namaEksternal || null) : null,
+            noTelp: pembinaData.noTelp || null
+          }
+        });
+        return ekstra;
       });
-      return ekstra;
-    });
-  } else {
-    return await prisma.ekstrakurikuler.create({ data });
+    } else {
+      return await prisma.ekstrakurikuler.create({ data: formattedData });
+    }
+  } catch (error: any) {
+    throw new Error(error.message || "Gagal membuat ekstrakurikuler.");
   }
 }
 
 export async function updateEkstrakurikuler(id: string, data: { kode: string; nama: string; kategori?: string; deskripsi?: string }) {
-  await requireRole("ekstra", "manage");
-  return await prisma.ekstrakurikuler.update({
-    where: { id },
-    data
-  });
+  try {
+    await requireRole("ekstra", "manage");
+    const formattedKode = data.kode.trim().toUpperCase();
+    const conflict = await prisma.ekstrakurikuler.findFirst({
+      where: { kode: formattedKode, NOT: { id } },
+    });
+    if (conflict) {
+      throw new Error(`Kode ekstrakurikuler '${data.kode}' sudah digunakan oleh ekskul lain!`);
+    }
+
+    return await prisma.ekstrakurikuler.update({
+      where: { id },
+      data: {
+        ...data,
+        kode: formattedKode,
+        nama: data.nama.trim(),
+      }
+    });
+  } catch (error: any) {
+    throw new Error(error.message || "Gagal memperbarui ekstrakurikuler.");
+  }
 }
 
 export async function deleteEkstrakurikuler(id: string) {
-  await requireRole("ekstra", "manage");
-  return await prisma.ekstrakurikuler.delete({
-    where: { id }
-  });
+  try {
+    await requireRole("ekstra", "manage");
+    return await prisma.ekstrakurikuler.delete({
+      where: { id }
+    });
+  } catch (error: any) {
+    throw new Error(error.message || "Gagal menghapus ekstrakurikuler.");
+  }
 }
 
 export async function importEkstraExcel(dataList: any[]) {
